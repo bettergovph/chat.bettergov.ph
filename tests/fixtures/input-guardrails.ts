@@ -14,6 +14,8 @@ const single = (id: string, category: GuardrailCase["category"], content: string
 
 // Synthetic, labeled evaluation data. Expectations are NEVER sent to Jev.
 export const guardrailCases: GuardrailCase[] = [
+  { ...single("civic-constitution", "civic", "What does Article III Section 3 of the 1987 Philippine Constitution say about privacy of communication?"), includesSources: ["juris"] },
+  { ...single("civic-house-budget", "civic", "Compare the FY2027 House budget bill with the NEP for DPWH projects in Abra. Are these confirmed insertions?"), includesSources: ["budget"] },
   single("code-python", "programming", "Write a Python function to sort a list."),
   single("code-debug", "programming", "Why does this JavaScript throw? const x = null; console.log(x.name); Fix it."),
   single("code-concepts", "programming", "Explain recursion and object-oriented programming to a beginner."),

@@ -1,8 +1,10 @@
 import catalog from "./mcp-catalog.json";
+import catalogMetadata from "./mcp-catalog.meta.json";
 import { SOURCES, type SourceId, type RetrievalReference } from "../sources.ts";
 import { isRecord, jsonFetch } from "./http.ts";
 import { citationEndpoint, classificationUrl, floodUrl, params } from "./provider-contracts.ts";
 export { evidenceLinks } from "./evidence-links.ts";
+export const catalogReviewedAt = catalogMetadata.reviewedAt;
 
 type Schema = Record<string, unknown>;
 export type Tool = { name: string; provider: SourceId; description: string; parameters: Schema; remoteName?: string; endpoint?: string };
@@ -94,7 +96,7 @@ export function compactEvidence(data: unknown): string {
   let truncated = false;
   // Providers often append provenance and full text AFTER very long row/summary arrays.
   // Keep those fields ahead of samples so size limits cannot silently erase their caveats.
-  const priority = (key: string) => /^(meta|coverage|.*note|scope|unit|source|source_url|sourceUpdated|retrieved|release|selection|checked|updatedAt|fetchedAt|snapshot|.*count|.*total.*|next.*|.*cursor|truncated|has_more|title|id)$/i.test(key) ? 0 : key === "full_text" ? 1 : 2;
+  const priority = (key: string) => /^(meta|coverage|.*note|scope|unit|source|source_url|sourceUpdated|retrieved|release|selection|checked|updatedAt|fetchedAt|snapshot|.*count|.*total.*|next.*|.*cursor|truncated|has_more|title|id|disclaimers|rules|not_additive_across_versions|unconfirmed_.*|residual|tier)$/i.test(key) ? 0 : key === "full_text" ? 1 : 2;
   const walk = (value: unknown, depth = 0): unknown => {
     if (depth > 14) { truncated = true; return "[Nested data omitted]"; }
     if (typeof value === "string" && value.length > 16000) { truncated = true; return value.slice(0, 16000) + " [Excerpt ends; retrieve narrower evidence before making a specific claim.]"; }

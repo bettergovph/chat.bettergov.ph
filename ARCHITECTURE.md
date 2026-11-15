@@ -2,7 +2,7 @@
 
 **The Kuya J architecture: one conversation across many carefully built knowledge systems.**
 
-Implementation snapshot: **23 September 2026**. Public application: [chat.bettergov.ph](https://chat.bettergov.ph). This document describes the current implementation and explains the reusable pattern behind it. “National” describes the breadth of Philippine civic topics, not official government status or complete coverage.
+Implementation snapshot: **15 November 2026**. Public application: [chat.bettergov.ph](https://chat.bettergov.ph). This document describes the current implementation and explains the reusable pattern behind it. “National” describes the breadth of Philippine civic topics, not official government status or complete coverage.
 
 ![How to build a national chatbot: domain-labeled knowledge sources connect through APIs and MCP to Kuya J. Jev routes and filters; AI consolidates multiple sources into one answer. Built by 1 person. Zero funding.](docs/architecture/how-to-build-a-national-chatbot-v2.png)
 
@@ -58,7 +58,7 @@ An upstream API does not have to generate prose. Returning useful records, passa
 
 [MCP's architecture documentation](https://modelcontextprotocol.io/docs/learn/architecture) describes how clients and servers exchange tools and related context. It is a protocol; a particular MCP server can use an ordinary database or a retrieval system behind its tools. The [llms.txt proposal](https://llmstxt.org/) describes a guide to a site's content and documentation. An `llms.txt` file is not itself a query engine, executable tool schema or permission to call arbitrary endpoints.
 
-During development, we inspected source projects and their published interfaces. The production app uses a checked-in [MCP catalog](lib/server/mcp-catalog.json) plus four explicit custom adapters. It does not dynamically discover new servers, crawl documentation, or run general web search on every question.
+During development, we inspected source projects and their published interfaces. The production app uses a checked-in [MCP catalog](lib/server/mcp-catalog.json) plus four explicit custom adapters. It does not dynamically discover new servers, crawl documentation, or run general web search on every question. The reviewed snapshot is checked against live `tools/list` responses by `npm run sources:catalog` and a weekly/manual GitHub Actions workflow. Counts, tool-list hashes and review time are recorded in `lib/server/mcp-catalog.meta.json`; changes still require a reviewed refresh and deployment.
 
 ## 4. The architecture at a glance
 
@@ -103,15 +103,15 @@ Solid arrows show the question-time workflow. The dotted documentation arrow sho
 
 ## 5. The ten source families
 
-These are the current runtime integrations, not a claim that every source uses the same search technology. Six MCP servers expose **48 cataloged tools**; four custom adapters bring the configured total to **52 tools**. Only tools belonging to the selected source families are offered on a turn.
+These are the current runtime integrations, not a claim that every source uses the same search technology. Six MCP servers expose **55 cataloged tools**; four custom adapters bring the configured total to **59 tools**. Only tools belonging to the selected source families are offered on a turn.
 
 | Source | Existing project / role | Interface used by Kuya J | What it returns; what to preserve |
 | --- | --- | --- | --- |
 | **Government services** | `bettergov-v2`; published services, agencies and websites | Meilisearch `POST https://search2.bettergov.ph/multi-search`; index `bettergov` | Search records and destination links. Published services only. A title and link do not establish fees, eligibility or application steps. |
-| **National budget** | `ai-reports`; national budget browser | `https://budget.bettergov.ph/mcp` — 19 tools | Budget discovery, line items, aggregates and related records. Preserve pesos, fiscal year, GAA/NEP distinction, execution stage and coverage. |
-| **Laws and jurisprudence** | `legalhub` / Juris | `https://juris.ph/mcp` — 4 tools | Semantic discovery and exact Republic Act/case retrieval. Check that full text was actually returned before quoting provisions. |
+| **National budget** | `ai-reports`; national budget browser | `https://budget.bettergov.ph/mcp` — 25 tools | Budget discovery, line items, aggregates, hearings and FY2027 House bill comparisons. Preserve pesos, fiscal stage, provisional matches, office/district tiers and coverage. |
+| **Laws and jurisprudence** | `legalhub` / Juris | `https://juris.ph/mcp` — 5 tools | Constitution provision search and exact Republic Act/case retrieval. Preserve article/section and verify returned source text before quoting provisions. |
 | **Bills in Congress** | `bataswatch` / BatasWatch | `https://bills.juris.ph/mcp` — 7 tools | Bill discovery, records, authors and text. Preserve congress, chamber, version and authorship role; a bill is not an enacted law. |
-| **Officials and elections** | `dynasty`; officials portal | `https://officials.bettergov.ph/mcp` — 8 tools | People, election histories, contests and coverage. Historical election records do not establish present officeholding or family relationships. |
+| **Officials and elections** | `dynasty`; officials portal | `https://dynasties.bettergov.ph/mcp` — 8 tools | People, election histories, contests and coverage. Historical election records do not establish present officeholding or family relationships. |
 | **PSA statistics** | `psa`; statistical catalogs and observations | `https://statistics.bettergov.ph/mcp` — 6 tools | Dataset metadata, dimension values and observations. Discover codes first; retain release, selection, unit and observation period. |
 | **PSA classifications** | `psa`; classification catalogs and snapshots | GET under `https://statistics.bettergov.ph/api/classification` | Geographic, industry and other codes. Follow the catalog's hierarchy and versions; preserve leading zeros. |
 | **Flood control** | `floodlens-ph` | GET `https://flood-control.bettergov.ph/api/flood-control-projects` | A bounded search over geocoded projects. A single substring and optional bounding box narrow results. No offset pagination; no national totals from the sample. |
@@ -323,7 +323,7 @@ See [README.md](README.md) for setup, provider switching and deployment commands
 
 These limits describe the current code, not a promise of national-scale throughput or latency. Cloudflare's edge limit is shared within an edge location; it is not a global usage or billing cap. Logical model-request counts also differ from network attempts when a permitted transport fallback occurs.
 
-When streaming is unsupported, the provider adapter can return a complete response. An explicit unsupported-streaming response gets a bounded non-streaming retry. Nyolab's clean but empty terminal streams have a separate one-time same-provider JSON fallback. Once answer text is exposed, a provider failure does not silently switch to a new answer. Before output, HTTP 404/408/429/5xx, connection failures, invalid/empty responses and eligible timeouts can switch once to the configured backup. Remaining rounds stay on the backup, retaining accepted evidence and tool history. A two-minute isolate-local cooldown avoids repeatedly calling an unavailable provider; one real request probes recovery afterward. Safety refusals, Jev decisions and input/configuration errors never trigger failover. Debug reports actual provider attempts, switches and cooldown skips separately from logical research rounds. See the README for the exact policy and its edge-local limitations.
+When streaming is unsupported, the provider adapter can return a complete response. An explicit unsupported-streaming response gets a bounded non-streaming retry. Nyolab's clean but empty terminal streams have a separate one-time same-provider JSON fallback. Once answer text is exposed, a provider failure does not silently switch to a new answer. Before output, HTTP 402/404/408/429/5xx, connection failures, invalid/empty responses and eligible timeouts can switch once to the configured backup. Remaining rounds stay on the backup, retaining accepted evidence and tool history. A two-minute isolate-local cooldown avoids repeatedly calling an unavailable provider; one real request probes recovery afterward. Safety refusals, Jev decisions and input/configuration errors never trigger failover. Debug reports actual provider attempts, switches and cooldown skips separately from logical research rounds. See the README for the exact policy and its edge-local limitations.
 
 ## 12. Make the system understandable when it fails
 

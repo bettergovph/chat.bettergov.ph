@@ -35,7 +35,7 @@ test("a missing primary backend falls back once, preserves evidence/tools, isola
 });
 
 test("availability errors qualify, while auth, invalid requests and provider safety refusals do not", async t => {
-  for (const status of [404, 408, 429, 500, 502, 503, 504, 400, 401, 403, 422]) {
+  for (const status of [402, 404, 408, 429, 500, 502, 503, 504, 400, 401, 403, 422]) {
     let calls = 0;
     t.mock.method(globalThis, "fetch", async () => ++calls === 1 ? new Response("private body", { status }) : answer());
     const pending = session().complete([], [], AbortSignal.timeout(1000));

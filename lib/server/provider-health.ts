@@ -1,7 +1,7 @@
 import type { LlmConfig } from "./llm-config.ts";
 import { UpstreamError } from "./http.ts";
 
-export type FailureReason = "model_unavailable" | "rate_limited" | "provider_unavailable" | "timeout" | "network_error" | "empty_response" | "invalid_response" | "interrupted_stream";
+export type FailureReason = "model_unavailable" | "payment_required" | "rate_limited" | "provider_unavailable" | "timeout" | "network_error" | "empty_response" | "invalid_response" | "interrupted_stream";
 export class ProviderResponseError extends Error {
   constructor(public reason: FailureReason, message: string) { super(message); this.name = "ProviderResponseError"; }
 }
@@ -9,6 +9,7 @@ export function failoverReason(error: unknown): FailureReason | undefined {
   if (error instanceof ProviderResponseError) return error.reason;
   if (error instanceof UpstreamError) {
     if (error.status === 404) return "model_unavailable";
+    if (error.status === 402) return "payment_required";
     if (error.status === 429) return "rate_limited";
     if (error.status === 408) return "timeout";
     if (error.status >= 500 && error.status <= 599) return "provider_unavailable";

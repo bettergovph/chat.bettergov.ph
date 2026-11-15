@@ -56,6 +56,13 @@ export function citationEndpoint(tool: { provider: SourceId; remoteName?: string
     const dept = `/gaa/departments/${enc(args.department_id)}`;
     const nep = `/nep/2027${args.department_id ? `/departments/${enc(args.department_id)}` : ""}`;
     const hearing = `/hearings/${enc(args.video_id)}`;
+    const hgab = "/hgab/2027";
+    if (name === "get_hgab_2027_overview") return root + hgab;
+    if (name === "get_hgab_2027_dataset") return `${root}${hgab}/datasets/${enc(args.dataset)}`;
+    if (name === "get_hgab_2027_project") return `${root}${hgab}/datasets/${enc(args.dataset)}/projects/${enc(args.id)}`;
+    if (name === "get_hgab_2027_district") return `${root}${hgab}/districts/${enc(args.id)}`;
+    if (name === "search_hgab_2027_projects") return withQuery(`${root}${hgab}/datasets/${enc(args.dataset)}/projects`, { ...pick("region", "program", "office", "held", "sort", "order", "limit", "offset"), q: args.query, group: Array.isArray(args.group) ? args.group.join(",") : args.group });
+    if (name === "list_hgab_2027_districts") return withQuery(`${root}${hgab}/districts`, { ...pick("region", "attribution", "sort", "limit", "offset"), q: args.query });
     const paths: Record<string, string> = {
       list_gaa_departments: "/gaa/departments", get_gaa_national_trends: "/gaa", get_gaa_department: dept,
       get_gaa_year_snapshot: `/gaa/years/${enc(args.year)}`, get_nep_2027_overview: "/nep/2027",
@@ -73,7 +80,7 @@ export function citationEndpoint(tool: { provider: SourceId; remoteName?: string
     if (name === "get_hearing_transcript") return withQuery(root + hearing + "/transcript", { from: args.from_seconds, to: args.to_seconds, limit: args.limit });
   }
   if (tool.provider === "officials") {
-    const root = "https://officials.bettergov.ph/api/v1";
+    const root = "https://dynasties.bettergov.ph/api/v1";
     if (name === "search_officials") return withQuery(root + "/persons", { q: args.query, ...pick("province", "limit") });
     if (name === "get_official") return `${root}/persons/${enc(args.id)}`;
     if (name === "get_contest" && args.id) return `${root}/contests/${enc(args.id)}`;
@@ -83,6 +90,7 @@ export function citationEndpoint(tool: { provider: SourceId; remoteName?: string
     if (name === "get_national_results") return `${root}/national/${enc(args.year)}${args.province ? `/provinces/${enc(args.province)}` : ""}`;
     if (name === "get_coverage") return root + "/coverage";
   }
+  if (tool.provider === "juris" && name === "search_constitutions") return withQuery("https://juris.ph/api/v1/search", { dataset: "constitutions", q: args.query, ...pick("year", "article", "section", "limit") });
   if (tool.provider === "statistics") {
     const root = "https://statistics.bettergov.ph/api/v1";
     if (name === "search_datasets") return withQuery(root + "/datasets", args);

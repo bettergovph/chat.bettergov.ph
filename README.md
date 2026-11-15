@@ -99,7 +99,7 @@ The selector updates `LLM_PROVIDER` in `.env.local` and the selected Worker conf
 
 Nyolab remains the preferred answering provider; Z.ai is the configured backup. Availability routing is deterministic application code and does not add a Jev request. Jev still controls input screening, source routing and result screening.
 
-- **Eligible failures:** HTTP 404 (including Nyolab's missing-model backend), 408, 429 and 5xx; initial connection failures; empty or malformed provider responses; and an interrupted stream before answer text has been exposed.
+- **Eligible failures:** HTTP 402 (payment required), 404 (including Nyolab's missing-model backend), 408, 429 and 5xx; initial connection failures; empty or malformed provider responses; and an interrupted stream before answer text has been exposed.
 - **Latency bound:** while a backup can accept an attempt and the turn has no exposed answer text, the primary gets 25 seconds to deliver answer text or a complete buffered/tool response. After visible text starts, streaming may continue within the existing 65-second provider bound. The backup, and a primary with no available backup, have a 65-second bound. The whole chat turn still has its 225-second deadline.
 - **One switch per turn:** the same instructions, selected tool schemas, conversation and accepted evidence go to the backup. Completed lookups are retained, not re-executed by the failover mechanism. Remaining rounds and citation repair stay on that provider.
 - **Two-minute cooldown:** eligible failures open an in-memory circuit for that provider/endpoint/model. New turns skip it during cooldown; one real request probes recovery afterward. A successful probe restores primary preference. This state is local to each process/Cloudflare isolate, not globally shared or a guarantee that every edge skips the same provider. There are no background health-check completions or stored conversations.
@@ -179,14 +179,18 @@ The terms include AI accuracy and professional-advice limitations, responsible u
 | National budget | `https://budget.bettergov.ph/mcp` |
 | Republic Acts and jurisprudence | `https://juris.ph/mcp` |
 | Senate and House bills | `https://bills.juris.ph/mcp` |
-| Officials and elections | `https://officials.bettergov.ph/mcp` |
+| Officials and elections | `https://dynasties.bettergov.ph/mcp` |
 | DPWH transparency | `https://api.dpwh.bettergov.ph/projects?search=…` |
 | Flood control projects | `https://flood-control.bettergov.ph/api/flood-control-projects?q=…` |
 | PSA statistics | `https://statistics.bettergov.ph/mcp` |
 | PSA classifications | `https://statistics.bettergov.ph/api/classification` |
 | ASEAN economic indicators | `https://asean.bettergov.ph/mcp` |
 
-The MCP tool catalog is a checked-in snapshot of the providers' `tools/list` responses, inspected on 2026-09-21. The live calls use those public tools. Review provider changes before updating `lib/server/mcp-catalog.json`.
+The MCP tool catalog was refreshed and reviewed on **15 November 2026**: **55 MCP tools across six servers**, plus four custom adapters (**59 total**). The budget catalog includes six FY2027 House bill comparison tools, Juris includes constitutional-provision search, and officials/election lookups use the current `dynasties.bettergov.ph` deployment. `lib/server/mcp-catalog.meta.json` records the review time, endpoints, counts and tool-list hashes. Debug shows the catalog review time when source tools are selected.
+
+Run `npm run sources:catalog` to compare live tool definitions with the reviewed snapshot. It exits nonzero on drift or unreachable/invalid catalogs, follows bounded `tools/list` pagination, and never executes tools or changes application configuration. A weekly/manual GitHub Actions check runs the same command without provider credentials or paid AI calls. After reviewing changes and updating adapters/citations as needed, run `npm run sources:catalog -- --write-reviewed` to refresh all catalogs and metadata together. A failed source leaves the existing snapshot intact. Nothing is auto-imported into the running chatbot.
+
+Run `npm run sources:check` for read-only adapter smoke tests, including the new House bill and constitutional lookups. Set your own `MEILI_API_KEY` for the services check; other source checks require no keys. Live checks verify current reachability/contracts, not that every upstream record or data vintage is complete or current.
 
 Adapters were also checked against the seven existing provider projects on this VM. See [provider integration notes](docs/provider-integration-notes.md) for the implementation references, supported filters and coverage limits. Flood search is a bounded geocoded sample without pagination; classification records retain their snapshot versions; general search includes only published service records alongside agency and website records.
 

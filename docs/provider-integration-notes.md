@@ -1,6 +1,6 @@
 # Provider integration notes
 
-Checked against the existing projects on this VM on 2026-09-21. These are implementation references, not additional runtime dependencies. Kuya J reads the public APIs; it does not read the sibling projects' databases or credentials.
+Original project inspection: 21 September 2026. MCP catalogs, current officials host, and new House budget/Constitution operations rechecked against live endpoints and source handlers on **15 November 2026**. These are implementation references, not additional runtime dependencies. Kuya J reads the public APIs; it does not read the sibling projects' databases or credentials.
 
 | Project | Files inspected | Integration consequences |
 | --- | --- | --- |
@@ -17,3 +17,15 @@ The adapter mappings live in `lib/server/provider-contracts.ts`; tool execution 
 Observation queries use POST and cannot be reproduced by opening a GET citation alone. PSA metadata, dimension-value and observation citations all point to `/datasets/:id`; searches prefer each returned dataset's page rather than adding an aggregate API citation. The evidence retains the release and exact selection. Precise lookup URLs preserve GET filters in provenance and Debug, while public navigation uses available pages or a main-site fallback. See [public citation mappings](public-citations.md). MCP result limits are bounded to 30, including omitted limits whose upstream defaults are much larger. Long evidence is explicitly labeled when abbreviated; it cannot establish completeness.
 
 The ASEAN country-catalog citation was also verified against `GET https://asean.bettergov.ph/api/v1/countries`.
+
+## November 2026 refresh
+
+The six catalogs now expose 55 tools (budget 25, Juris 5, bills 7, statistics 6, ASEAN 4, officials 8), plus four custom adapters. The live tool definitions and review hashes are versioned together. Use `npm run sources:catalog` for a read-only drift check; `-- --write-reviewed` is the explicit reviewed update command. The weekly/manual workflow checks for changes without enabling new tools automatically.
+
+Budget adds `get_hgab_2027_overview`, `get_hgab_2027_dataset`, `search_hgab_2027_projects`, `get_hgab_2027_project`, `list_hgab_2027_districts` and `get_hgab_2027_district`. Their REST equivalents are under `/api/v1/hgab/2027`, with `query` mapped to `q`, group arrays joined with commas, and limits bounded to 30 by Kuya J. Project pages are `/hgab/2027/:dataset/p/:id`; district pages are `/hgab/2027/districts/:id`. Prefer returned pages and preserve PDF page provenance. NEP/House readings are compared rather than added; candidate/unconfirmed matches are not findings of wrongdoing. Shared tier B office totals must remain undivided, alongside co-served districts and residuals. No project or office total establishes a representative's request, sponsorship or control. Source disclaimers and these annotations survive evidence abbreviation.
+
+Juris adds `search_constitutions`, with year/article/section filters and provision text. Cite its returned `/constitution/:year/:unit` page, retaining original and preferred official sources as provenance. Constitution search can return no relevant results; that does not establish the absence of a provision.
+
+Officials/elections now use `https://dynasties.bettergov.ph/mcp` and REST under that host. The retired officials hostname failed DNS during this review. The working deployment exposes the same eight tool contracts; a real `search_officials` lookup succeeded. Returned person citations and old in-memory citations navigate to the working host.
+
+Review and retrieval dates describe the integration check, not the underlying dataset's freshness. Continue preserving each source's fiscal stage, release, snapshot/data vintage, and uncertainty.

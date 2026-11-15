@@ -3,6 +3,51 @@ import assert from "node:assert/strict";
 import { citationEndpoint, classificationUrl } from "../lib/server/provider-contracts.ts";
 import { compactEvidence, evidenceLinks, executeTool, getTools, type ToolResult } from "../lib/server/tools.ts";
 
+test("new budget lookups bound result counts and preserve all effective filters", async t => {
+  let body: { params: { name: string; arguments: Record<string, unknown> } };
+  t.mock.method(globalThis, "fetch", async (_url: unknown, init: RequestInit) => {
+    body = JSON.parse(String(init.body));
+    return Response.json({ result: { structuredContent: { data: [] } } });
+  });
+  const tools = getTools(["budget"]);
+  const districts = await executeTool(tools.find(t => t.remoteName === "list_hgab_2027_districts")!, { region: "CAR", attribution: "B" }, AbortSignal.timeout(1000));
+  assert.equal(body!.params.arguments.limit, 30);
+  assert.match(districts.url, /\/api\/v1\/hgab\/2027\/districts\?/);
+  assert.equal(new URL(districts.url).searchParams.get("attribution"), "B");
+  const result = await executeTool(tools.find(t => t.remoteName === "search_hgab_2027_projects")!, { dataset: "dpwh", query: "road", group: ["house_only", "scope_review"], held: "only", office: "Office A", limit: 50, offset: 20 }, AbortSignal.timeout(1000));
+  assert.equal(body!.params.arguments.limit, 30);
+  const url = new URL(result.url);
+  assert.equal(url.pathname, "/api/v1/hgab/2027/datasets/dpwh/projects");
+  assert.equal(url.searchParams.get("q"), "road");
+  assert.equal(url.searchParams.get("group"), "house_only,scope_review");
+  assert.equal(url.searchParams.get("office"), "Office A");
+  assert.equal(url.searchParams.get("offset"), "20");
+  await assert.rejects(executeTool(tools.find(t => t.remoteName === "get_hgab_2027_project")!, { dataset: "wrong", id: "a" }, AbortSignal.timeout(1000)), /Invalid tool/);
+});
+
+test("officials requests use the current host and constitutional lookup provenance records its filters", async t => {
+  let endpoint = "";
+  t.mock.method(globalThis, "fetch", async (url: unknown) => { endpoint = String(url); return Response.json({ result: { structuredContent: { data: [] } } }); });
+  const tool = getTools(["officials"]).find(t => t.remoteName === "search_officials")!;
+  const result = await executeTool(tool, { query: "Sotto", limit: 1 }, AbortSignal.timeout(1000));
+  assert.equal(endpoint, "https://dynasties.bettergov.ph/mcp");
+  assert.equal(new URL(result.url).origin, "https://dynasties.bettergov.ph");
+  const constitutional = new URL(citationEndpoint({ provider: "juris", remoteName: "search_constitutions" }, { query: "privacy", year: 1987, article: "III", section: 3, limit: 1 }));
+  assert.equal(constitutional.pathname, "/api/v1/search");
+  assert.equal(constitutional.searchParams.get("dataset"), "constitutions");
+  assert.equal(constitutional.searchParams.get("article"), "III");
+  assert.equal(constitutional.searchParams.get("section"), "3");
+});
+test("House bill caveats and office attribution survive evidence abbreviation", () => {
+  const text = compactEvidence({ data: { rows: Array.from({ length: 100 }, () => ({ title: "Long result ".repeat(300) })), residual: { amount: 100 }, tier: "B", unconfirmed_php: 25, not_additive_across_versions: true }, disclaimers: [{ body: "Office associations do not attribute spending to a representative." }], rules: ["Do not split a shared office total."] });
+  assert.match(text, /Office associations do not attribute/);
+  assert.match(text, /Do not split a shared office total/);
+  assert.match(text, /"unconfirmed_php":25/);
+  assert.match(text, /"tier":"B"/);
+  assert.match(text, /"residual":/);
+  assert.match(text, /"not_additive_across_versions":true/);
+});
+
 test("classification paths and system-specific filters follow the mirrored catalog", () => {
   for (const [path, filter, code] of [
     ["psgc/Q2_2024/provinces", "reg", "01"],

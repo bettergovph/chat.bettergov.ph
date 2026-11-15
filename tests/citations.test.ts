@@ -50,10 +50,10 @@ test("confirmed provider routes replace machine endpoints without guessing indiv
     ["dpwh", "https://api.dpwh.bettergov.ph/projects/18HB0201", "https://transparency.bettergov.ph/dpwh/projects/18HB0201"],
     ["dpwh", "https://api.dpwh.bettergov.ph/unknown", "https://transparency.bettergov.ph/"],
     ["asean", "https://asean.bettergov.ph/api/v1/datasets/fiscal/rows", "https://asean.bettergov.ph/data"],
-    ["officials", "https://officials.bettergov.ph/api/v1/persons/id", "https://officials.bettergov.ph/"],
+    ["officials", "https://dynasties.bettergov.ph/api/v1/persons/id", "https://dynasties.bettergov.ph/"],
   ] as const) assert.equal(publicCitationUrl({ provider, url }), expected);
-  const result: ToolResult = { provider: "officials", tool: "officials__search_officials", title: "Officials", url: "https://officials.bettergov.ph/api/v1/persons", data: { persons: [{ id: "person-id", display_name: "A retrieved name", province_slug: "abra" }] } };
-  assert.equal(evidenceLinks(result)[0].url, "https://officials.bettergov.ph/person/abra/person-id");
+  const result: ToolResult = { provider: "officials", tool: "officials__search_officials", title: "Officials", url: "https://dynasties.bettergov.ph/api/v1/persons", data: { persons: [{ id: "person-id", display_name: "A retrieved name", province_slug: "abra" }] } };
+  assert.equal(evidenceLinks(result)[0].url, "https://dynasties.bettergov.ph/person/abra/person-id");
   const projects: ToolResult = { provider: "dpwh", tool: "dpwh_search", title: "DPWH projects", url: "https://api.dpwh.bettergov.ph/projects?limit=2", data: { data: { data: [{ contractId: "19G00068", description: "Flood mitigation structures" }, { contractId: "18HB0201", description: "A road project" }] } } };
   assert.deepEqual(evidenceLinks(projects).map(link => link.url), ["https://transparency.bettergov.ph/dpwh/projects/19G00068", "https://transparency.bettergov.ph/dpwh/projects/18HB0201"]);
 });
@@ -62,6 +62,28 @@ test("unsafe origins, credentials and machine/download paths cannot masquerade a
   for (const value of ["https://juris.ph.evil.example/case/id", "https://user:secret@juris.ph/case/id", "//evil.example/id", "/\\evil.example", "javascript:alert(1)", "/api/unknown", "/mcp", "/data.json", "/document.pdf"])
     assert.equal(knowledgePageUrl(value, "juris"), undefined, value);
   assert.equal(knowledgePageUrl("/case/returned-id", "juris"), "https://juris.ph/case/returned-id");
+});
+test("House bill project/district citations open public records and constitutional provisions retain provenance", () => {
+  for (const [api, page] of [
+    ["hgab/2027", "hgab/2027/overview"],
+    ["hgab/2027/datasets/hfep/projects/ib%3A43", "hgab/2027/hfep/p/ib%3A43"],
+    ["hgab/2027/districts/leg%3Aabra%3Alone", "hgab/2027/districts/leg%3Aabra%3Alone"],
+  ]) assert.equal(publicCitationUrl({ provider: "budget", url: `https://budget.bettergov.ph/api/v1/${api}` }), `https://budget.bettergov.ph/${page}`);
+  const page = "https://budget.bettergov.ph/hgab/2027/dpwh/p/house-reading%3A848";
+  const budget: ToolResult = { provider: "budget", tool: "budget__get_hgab_2027_project", title: "House bill line", url: "https://budget.bettergov.ph/api/v1/hgab/2027/datasets/dpwh/projects/house-reading%3A848", data: { data: { title: "Road project", url: page, held: true, house_php: 123, nep_php: null, pdf_url: "https://budget-assets.bettergov.ph/house.pdf#page=3" } } };
+  assert.equal(evidenceLinks(budget)[0].url, page);
+  assert.ok(evidenceLinks(budget)[0].originalUrls?.includes("https://budget-assets.bettergov.ph/house.pdf#page=3"));
+  const provision = "https://juris.ph/constitution/1987/art-III-sec-3";
+  const source = "https://www.officialgazette.gov.ph/constitutions/1987-constitution/";
+  const links = evidenceLinks({ provider: "juris", tool: "juris__search_constitutions", title: "Constitution search", url: "https://juris.ph/api/v1/search?dataset=constitutions&q=privacy", data: { results: [{ title: "Article III, Section 3", text: "Fixture provision text", url: provision, preferred_source_url: source }] } });
+  assert.equal(links[0].url, provision);
+  assert.ok(links[0].originalUrls?.includes(source));
+});
+
+test("old officials pages migrate to the working public host without accepting lookalikes", () => {
+  assert.equal(publicCitationUrl({ provider: "officials", url: "https://officials.bettergov.ph/person/abra/person-id" }), "https://dynasties.bettergov.ph/person/abra/person-id");
+  assert.equal(knowledgePageUrl("https://officials.bettergov.ph.evil.example/person/abra/person-id", "officials"), undefined);
+  assert.equal(knowledgePageUrl("https://secret@officials.bettergov.ph/person/abra/person-id", "officials"), undefined);
 });
 
 test("inline and copied Markdown references map legacy API URLs to public dataset pages", () => {

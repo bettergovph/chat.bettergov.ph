@@ -2,7 +2,10 @@ import { getTools, executeTool } from "../lib/server/tools.ts";
 const checks: [string, Record<string, unknown>][] = [
   ["services_search", { query: "passport", limit: 2 }],
   ["budget__get_gaa_year_snapshot", { year: 2026 }],
+  ["budget__get_hgab_2027_overview", {}],
+  ["budget__list_hgab_2027_districts", { limit: 1 }],
   ["juris__get_republic_act", { ra_number: "10173" }],
+  ["juris__search_constitutions", { query: "privacy of communication", article: "III", section: 3, limit: 1 }],
   ["bills__search_bills", { query: "education", limit: 2 }],
   ["officials__search_officials", { query: "Sotto", limit: 2 }],
   ["dpwh_search", { query: "Bulacan", limit: 2 }],

@@ -23,6 +23,8 @@ export function knowledgePageUrl(value: unknown, provider: SourceId): string | u
   try {
     if (value.startsWith("//")) return;
     const url = new URL(value, value.startsWith("/") ? site : undefined);
+    // Older open conversations and source payloads can carry the retired host.
+    if (provider === "officials" && url.origin === "https://officials.bettergov.ph") url.hostname = "dynasties.bettergov.ph";
     const origin = new URL(SOURCES.find(source => source.id === provider)!.url).origin;
     if (url.protocol !== "https:" || url.username || url.password || ![origin, new URL(site).origin].includes(url.origin)) return;
     const path = url.pathname.replace(/\/$/, "");
@@ -39,6 +41,17 @@ export function knowledgePageUrl(value: unknown, provider: SourceId): string | u
       }
     }
     if (provider === "budget") {
+      const hgab = path.match(/^\/api\/v1\/hgab\/2027(?:\/(.*))?$/);
+      if (hgab) {
+        const project = hgab[1]?.match(/^datasets\/(dpwh|fmr|hfep|nia)\/projects\/([^/]+)$/);
+        if (project) return `${url.origin}/hgab/2027/${project[1]}/p/${project[2]}`;
+        const district = hgab[1]?.match(/^districts\/([^/]+)$/);
+        if (district) return `${url.origin}/hgab/2027/districts/${district[1]}`;
+        const dataset = hgab[1]?.match(/^datasets\/(dpwh|fmr|hfep|nia)(?:\/.*)?$/);
+        if (dataset) return `${url.origin}/hgab/2027/${dataset[1]}`;
+        if (hgab[1]?.startsWith("districts")) return `${url.origin}/hgab/2027/districts`;
+        return `${url.origin}/hgab/2027/overview`;
+      }
       const year = path.match(/^\/api\/v1\/gaa\/years\/(\d{4})(?:\/|$)/);
       if (year) return `${url.origin}/gaa/${year[1]}`;
       const department = path.match(/^\/api\/v1\/gaa\/departments\/([A-Za-z0-9_-]+)(?:\/(programs|objects))?$/);

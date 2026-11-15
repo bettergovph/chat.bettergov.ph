@@ -18,7 +18,9 @@
     "cf:build": "node scripts/cloudflare-build.mjs",
     "cf:preview": "opennextjs-cloudflare preview",
     "cf:deploy": "npm run cf:build && node scripts/cloudflare-deploy.mjs",
-    "check:public": "node scripts/check-public-source.mjs"
+    "check:public": "node scripts/check-public-source.mjs",
+    "sources:catalog": "tsx scripts/check-mcp-catalog.ts",
+    "sources:check": "tsx scripts/check-sources.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",

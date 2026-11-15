@@ -11,7 +11,8 @@ function sourceCoverage(id: typeof SOURCES[number]["id"]) {
     services: "Starting point for broad Philippine civic introductions and explanations of government: discover public services, institutions, and public-information resources. Can locate history, heritage or citizenship institutions; directory entries are not full historical or legal texts.",
     statistics: "Population, economy, education, work and social conditions; discover relevant datasets for a country overview. Dataset titles alone do not establish numeric facts.",
     classification: "Regions, provinces, cities, municipalities and barangays for geographic and community questions. Classification records do not explain constitutional powers.",
-    juris: "Rights, duties, public institutions, citizenship and civic participation where laws or court decisions can supply evidence.",
+    juris: "The Philippine Constitution and its articles/sections, rights, duties, public institutions, citizenship and civic participation where constitutional provisions, laws or court decisions can supply evidence.",
+    budget: "Includes FY2027 House budget bill (HGAB) versus NEP comparisons, project lines and DPWH engineering-office/district associations. Use this source for House budget changes even when the question mentions a bill, representative, district or infrastructure project.",
   };
   return `${SOURCES.find(source => source.id === id)!.description} ${extra[id] ?? ""}`.trim();
 }

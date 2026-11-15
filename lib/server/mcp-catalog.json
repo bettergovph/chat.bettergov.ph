@@ -5,7 +5,7 @@
       {
         "name": "list_gaa_departments",
         "title": "List GAA departments",
-        "description": "List all 38 departments in the enacted GAA (FY2020\u20132026) with per-year appropriations in pesos and line-item counts. Use this first to discover valid GAA department ids (two digits, e.g. '07').",
+        "description": "List all 38 departments in the enacted GAA (FY2020–2026) with per-year appropriations in pesos and line-item counts. Use this first to discover valid GAA department ids (two digits, e.g. '07').",
         "inputSchema": {
           "type": "object",
           "properties": {}
@@ -14,7 +14,7 @@
       {
         "name": "get_gaa_national_trends",
         "title": "GAA national totals by year",
-        "description": "National GAA totals (pesos) and line-item counts for each fiscal year 2020\u20132026.",
+        "description": "National GAA totals (pesos) and line-item counts for each fiscal year 2020–2026.",
         "inputSchema": {
           "type": "object",
           "properties": {}
@@ -23,7 +23,7 @@
       {
         "name": "get_gaa_department",
         "title": "GAA department detail",
-        "description": "One GAA department: per-year totals, its agencies/bureaus (with ids usable as agency_id filters), and expense-class breakdown (PS / MOOE / FinEx / CO) across FY2020\u20132026. Amounts in pesos.",
+        "description": "One GAA department: per-year totals, its agencies/bureaus (with ids usable as agency_id filters), and expense-class breakdown (PS / MOOE / FinEx / CO) across FY2020–2026. Amounts in pesos.",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -40,7 +40,7 @@
       {
         "name": "search_gaa_programs",
         "title": "Search GAA programs",
-        "description": "Search program/activity/project (P/A/P) families by name across all departments, or within one. Returns matches ranked by appropriation in the chosen year, with full FY2020\u20132026 histories. Good for questions like 'how much goes to school building programs?'.",
+        "description": "Search program/activity/project (P/A/P) families by name across all departments, or within one. Returns matches ranked by appropriation in the chosen year, with full FY2020–2026 histories. Good for questions like 'how much goes to school building programs?'.",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -67,7 +67,7 @@
             },
             "limit": {
               "type": "number",
-              "description": "Max results, 1\u2013100 (default 25)"
+              "description": "Max results, 1–100 (default 25)"
             }
           },
           "required": [
@@ -109,7 +109,7 @@
             },
             "limit": {
               "type": "number",
-              "description": "Page size, 1\u2013500 (default 100)"
+              "description": "Page size, 1–500 (default 100)"
             },
             "cursor": {
               "type": "string",
@@ -124,7 +124,7 @@
       {
         "name": "search_gaa_line_items",
         "title": "Search GAA line items",
-        "description": "UACS object-level line items for one department (the finest GAA granularity \u2014 up to ~1M rows for DepEd). Filter by text, agency, or expense class (1=PS, 2=MOOE, 3=FinEx, 6=CO); ranked by amount in the chosen year. Keyset paginated via cursor. Always scope tightly \u2014 this queries a 2M-row table.",
+        "description": "UACS object-level line items for one department (the finest GAA granularity — up to ~1M rows for DepEd). Filter by text, agency, or expense class (1=PS, 2=MOOE, 3=FinEx, 6=CO); ranked by amount in the chosen year. Keyset paginated via cursor. Always scope tightly — this queries a 2M-row table.",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -165,7 +165,7 @@
             },
             "limit": {
               "type": "number",
-              "description": "Page size, 1\u2013500 (default 100)"
+              "description": "Page size, 1–500 (default 100)"
             },
             "cursor": {
               "type": "string",
@@ -206,7 +206,7 @@
       {
         "name": "browse_gaa_hierarchy",
         "title": "Browse GAA hierarchy for one year",
-        "description": "Walk one department's GAA hierarchy a level at a time, scoped to a single fiscal year: 'agencies' (bureaus \u2014 the default, no parent needed), then 'fpaps' of an agency (parent=<agency id>), 'operating_units' of a program, 'fund_subcategories' of an operating unit, and 'expenses' of a fund (the leaf). Rows carry that year's figures only, ranked largest first, with the parent-id columns needed to drill deeper; keyset paginated. Zero-amount rows are hidden unless include_zero is true.",
+        "description": "Walk one department's GAA hierarchy a level at a time, scoped to a single fiscal year: 'agencies' (bureaus — the default, no parent needed), then 'fpaps' of an agency (parent=<agency id>), 'operating_units' of a program, 'fund_subcategories' of an operating unit, and 'expenses' of a fund (the leaf). Rows carry that year's figures only, ranked largest first, with the parent-id columns needed to drill deeper; keyset paginated. Zero-amount rows are hidden unless include_zero is true.",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -240,7 +240,7 @@
             },
             "parent": {
               "type": "string",
-              "description": "Parent entity id \u2014 required for every level below 'agencies'"
+              "description": "Parent entity id — required for every level below 'agencies'"
             },
             "include_zero": {
               "type": "boolean",
@@ -248,7 +248,7 @@
             },
             "limit": {
               "type": "number",
-              "description": "Page size, 1\u2013500 (default 100)"
+              "description": "Page size, 1–500 (default 100)"
             },
             "cursor": {
               "type": "string",
@@ -264,7 +264,7 @@
       {
         "name": "get_nep_2027_overview",
         "title": "NEP FY2027 national overview",
-        "description": "National view of the FY2027 National Expenditure Program (\u20b17.20T proposal): every department with its FY2027 proposed amount vs FY2026 GAA baseline (delta/pct), expense classes, regions, top funds, top programs, and biggest movers. Amounts in pesos.",
+        "description": "National view of the FY2027 National Expenditure Program (₱7.20T proposal): every department with its FY2027 proposed amount vs FY2026 GAA baseline (delta/pct), expense classes, regions, top funds, top programs, and biggest movers. Amounts in pesos.",
         "inputSchema": {
           "type": "object",
           "properties": {}
@@ -290,7 +290,7 @@
       {
         "name": "get_nep_2027_rollup",
         "title": "NEP FY2027 rollup by dimension",
-        "description": "Slice the FY2027 NEP by one dimension. Three modes: (1) no department_id/code \u2014 national totals per code in the dimension; (2) department_id set \u2014 the complete, untruncated list for that department (paginated); (3) code set with by_department=true \u2014 one code broken down across departments. Every dimension is complete (untagged rows bucket under '__unassigned__'), so sums reconcile to the \u20b17.20T total.",
+        "description": "Slice the FY2027 NEP by one dimension. Three modes: (1) no department_id/code — national totals per code in the dimension; (2) department_id set — the complete, untruncated list for that department (paginated); (3) code set with by_department=true — one code broken down across departments. Every dimension is complete (untagged rows bucket under '__unassigned__'), so sums reconcile to the ₱7.20T total.",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -322,7 +322,7 @@
             },
             "limit": {
               "type": "number",
-              "description": "Max rows, 1\u20132000 (default 200)"
+              "description": "Max rows, 1–2000 (default 200)"
             },
             "cursor": {
               "type": "string",
@@ -336,8 +336,8 @@
       },
       {
         "name": "get_budget_cycle",
-        "title": "Budget cycle (NEP\u2192GAA\u2192execution)",
-        "description": "How appropriations moved through the budget cycle for one covered department: per program, per fiscal year (2018\u20132026), per stage (nep, gaa, authorized/adjusted appropriation, adjusted allotment, obligations, disbursements), per expense class (ps, mooe, finex, co, total). Coverage is limited to a handful of departments and to Current New Appropriations only \u2014 call without department_id first to see coverage.",
+        "title": "Budget cycle (NEP→GAA→execution)",
+        "description": "How appropriations moved through the budget cycle for one covered department: per program, per fiscal year (2018–2026), per stage (nep, gaa, authorized/adjusted appropriation, adjusted allotment, obligations, disbursements), per expense class (ps, mooe, finex, co, total). Coverage is limited to a handful of departments and to Current New Appropriations only — call without department_id first to see coverage.",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -429,7 +429,7 @@
       {
         "name": "get_hearing",
         "title": "Hearing overview and topic index",
-        "description": "One hearing: metadata (agency, date, length, YouTube and page URLs, transcript provenance) and its topic index \u2014 every deliberation topic with status, first timestamp, one-paragraph summary and outcome. Use get_hearing_topics for the full thread of each topic.",
+        "description": "One hearing: metadata (agency, date, length, YouTube and page URLs, transcript provenance) and its topic index — every deliberation topic with status, first timestamp, one-paragraph summary and outcome. Use get_hearing_topics for the full thread of each topic.",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -446,7 +446,7 @@
       {
         "name": "get_hearing_topics",
         "title": "Full deliberation record by topic",
-        "description": "Every topic's full deliberation record for one hearing: question at issue, chronological thread of moments (timestamp, speaker, side, kind, what was said, url), agency position, members' positions, figures as spoken, actions (document requests, commitments, motions, rulings), outcome and status. Long hearings return 10\u201325 topics with up to 40 moments each; pass topic_index to fetch just one.",
+        "description": "Every topic's full deliberation record for one hearing: question at issue, chronological thread of moments (timestamp, speaker, side, kind, what was said, url), agency position, members' positions, figures as spoken, actions (document requests, commitments, motions, rulings), outcome and status. Long hearings return 10–25 topics with up to 40 moments each; pass topic_index to fetch just one.",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -472,7 +472,7 @@
       {
         "name": "get_hearing_timeline",
         "title": "Hearing timeline (section by section)",
-        "description": "The proceedings in order \u2014 roll call, agency presentation, each member's interpellation, motions, suspensions \u2014 with per-section summaries, question/answer exchanges, figures and actions, all timestamped and deep-linked. Use when the question is about the flow of the hearing rather than one topic.",
+        "description": "The proceedings in order — roll call, agency presentation, each member's interpellation, motions, suspensions — with per-section summaries, question/answer exchanges, figures and actions, all timestamped and deep-linked. Use when the question is about the flow of the hearing rather than one topic.",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -488,7 +488,7 @@
       {
         "name": "get_hearing_transcript",
         "title": "Raw transcript window",
-        "description": "Machine transcript segments (with inferred speaker names) for a time window of one hearing \u2014 to read exactly what was said around a moment found via search_hearings or a topic thread. Default window is 20 minutes from from_seconds; at most 1000 segments.",
+        "description": "Machine transcript segments (with inferred speaker names) for a time window of one hearing — to read exactly what was said around a moment found via search_hearings or a topic thread. Default window is 20 minutes from from_seconds; at most 1000 segments.",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -513,6 +513,226 @@
           },
           "required": [
             "video_id"
+          ]
+        }
+      },
+      {
+        "name": "get_hgab_2027_overview",
+        "title": "House bill FY2027 overview",
+        "description": "The FY2027 House bill (House Bill 10858) against the NEP (the budget the President submits to Congress each August) for the four programs where the bill lists projects (dpwh, fmr, hfep, nia): for each, a plain summary, caveats, totals per version (never add them), record counts, and the six-group bridge with plain labels (House bill only = insertion candidates, NEP only = deletion candidates, same, higher, lower, different stretch). Bridge figures include unconfirmed matches (so the six groups add up to net_php); each group's unconfirmed_rows / unconfirmed_php says how much of it is unconfirmed. The 10 largest per group leave unconfirmed matches out. Also the source documents with PDF links, the reconciliation status counts, the plain meaning of each term, and the rules. Start here for any House bill question.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      {
+        "name": "get_hgab_2027_dataset",
+        "title": "House bill FY2027: one program",
+        "description": "One program's House bill against the NEP (the budget the President submits to Congress each August): everything in its overview entry plus the totals published in each document (controls, with PDF page links), House vs NEP by region / office kind / program / program line (dims), the 18 regions plus amounts listed as nationwide, the second vs third reading comparison (DPWH only), and the 10 largest rows in each bridge group. Bridge figures include unconfirmed matches (so the six groups add up to net_php); each group's unconfirmed_rows / unconfirmed_php says how much of it is unconfirmed. The 10 largest per group leave unconfirmed matches out. Versions are compared, never added.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "dataset": {
+              "type": "string",
+              "enum": [
+                "dpwh",
+                "fmr",
+                "hfep",
+                "nia"
+              ],
+              "description": "Program: dpwh (DPWH infrastructure projects), fmr (DA farm-to-market roads), hfep (DOH health facilities), nia (NIA irrigation projects)"
+            }
+          },
+          "required": [
+            "dataset"
+          ]
+        }
+      },
+      {
+        "name": "search_hgab_2027_projects",
+        "title": "Search House bill FY2027 project rows",
+        "description": "Filter, sort and page one program's comparison rows (each row is one project line as the documents list it). Each row: title, program, program line (pap), region, office, the amount in each version (nep_php = the NEP, the budget the President submits to Congress each August; hgab2_php / hgab3_php = House bill at second / third reading; house_php = latest House reading; null = no such line, never zero), delta_php (House minus NEP), the plain status_label beside the raw trace code, held (true = unconfirmed match), url (the row's page) and pdf_url per version (the source page). Statuses are candidates, not confirmed changes. Returns total (all matched rows) and per-version sums over every matched row, which are never to be added across versions. At most 50 rows per call: when total is larger, page with offset (next_offset). Filtered to one DPWH office, the result is an office view: office_lens names the office's tier and every district it is associated with (no row is assigned to any one of them; a shared (tier B) office's sums are never split), and disclaimers carries both paragraphs.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "dataset": {
+              "type": "string",
+              "enum": [
+                "dpwh",
+                "fmr",
+                "hfep",
+                "nia"
+              ],
+              "description": "Program: dpwh (DPWH infrastructure projects), fmr (DA farm-to-market roads), hfep (DOH health facilities), nia (NIA irrigation projects)"
+            },
+            "query": {
+              "type": "string",
+              "description": "Words that must all appear in the title, program, program line, region or office"
+            },
+            "group": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "house_only",
+                  "nep_only",
+                  "unchanged",
+                  "increased",
+                  "decreased",
+                  "scope_review"
+                ]
+              },
+              "description": "Keep rows in these bridge groups: house_only (insertion candidates), nep_only (deletion candidates), unchanged, increased, decreased, scope_review"
+            },
+            "region": {
+              "type": "string",
+              "description": "A region key (NCR, CAR, I, II, III, IV-A, MIMAROPA, V, VI, NIR, VII, VIII, IX, X, XI, XII, XIII, BARMM) or a region label exactly as the documents list it"
+            },
+            "program": {
+              "type": "string",
+              "description": "Exact program as published, e.g. 'Flood Management Program'"
+            },
+            "office": {
+              "type": "string",
+              "description": "Exact implementing office as published (DPWH), e.g. 'Bulacan 1st District Engineering Office'"
+            },
+            "held": {
+              "type": "string",
+              "enum": [
+                "all",
+                "hide",
+                "only"
+              ],
+              "description": "Unconfirmed matches: all (default), hide (confirmed only), only (unconfirmed only)"
+            },
+            "sort": {
+              "type": "string",
+              "enum": [
+                "house",
+                "nep",
+                "delta",
+                "abs_delta",
+                "title"
+              ],
+              "description": "house (latest House amount, default), nep, delta (House minus NEP), abs_delta (size of the change), title"
+            },
+            "order": {
+              "type": "string",
+              "enum": [
+                "desc",
+                "asc"
+              ],
+              "description": "desc (default for amounts) or asc (default for title); rows with no amount always sort last"
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            },
+            "offset": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "description": "Rows to skip, for paging (use next_offset)"
+            }
+          },
+          "required": [
+            "dataset"
+          ]
+        }
+      },
+      {
+        "name": "get_hgab_2027_project",
+        "title": "One House bill FY2027 project row",
+        "description": "One comparison row in full: the amounts per version, plain labels for its status (with what it means), how the pairing was made, second vs third reading, the DPWH website listing, and every review flag; a pdf_url per version that opens the source page; the row's page url; and the source workbench's full record. The status is a candidate, not a confirmed change.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "dataset": {
+              "type": "string",
+              "enum": [
+                "dpwh",
+                "fmr",
+                "hfep",
+                "nia"
+              ],
+              "description": "Program: dpwh (DPWH infrastructure projects), fmr (DA farm-to-market roads), hfep (DOH health facilities), nia (NIA irrigation projects)"
+            },
+            "id": {
+              "type": "string",
+              "description": "Row id from search_hgab_2027_projects or get_hgab_2027_dataset, e.g. 'house-reading:848'"
+            }
+          },
+          "required": [
+            "dataset",
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "list_hgab_2027_districts",
+        "title": "DPWH money by congressional district",
+        "description": "Congressional district cards (254): the representative (name, seat, portrait with its attribution and licence, bills link), the DPWH district engineering offices that serve the district with their tier, and headline amounts (FY2026 enacted, FY2027 NEP, FY2027 House bill). Lone (tier A) = the office serves only this district; shared (tier B) = it serves several, and its money is never split, so a shared headline (shared_office_total: true) is a range, not the district's own. fy2027_vs_proposal is the like-for-like 2027 change, with unconfirmed_rows / unconfirmed_php (unconfirmed matches inside it). Always returns the residual: DPWH money on no district card (Central Office, regional offices), per year. These results are office associations, not district budgets: every figure belongs to a DPWH engineering office, and the district is one that office serves; no project is assigned to a district. When you report a figure, keep its tier; never split a shared (tier B) total among the districts it serves, report it undivided with the co-served districts; report the residual beside district figures; keep unconfirmed matches apart. Nothing here attributes any project or amount to a representative, or says one requested, sponsored or controlled it. Keep the disclaimers the result carries.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "region": {
+              "type": "string",
+              "description": "Region key: NCR, CAR, I, II, III, IV-A, MIMAROPA, V, VI, NIR, VII, VIII, IX, X, XI, XII, XIII, BARMM"
+            },
+            "query": {
+              "type": "string",
+              "description": "Words that must all appear in the district, representative or office name"
+            },
+            "attribution": {
+              "type": "string",
+              "enum": [
+                "A",
+                "B",
+                "mixed",
+                "none"
+              ],
+              "description": "A (every office serves only this district), B (every office shared), mixed, none (no office found)"
+            },
+            "sort": {
+              "type": "string",
+              "enum": [
+                "hgab3",
+                "gaa2026",
+                "change",
+                "name"
+              ],
+              "description": "hgab3 (largest House bill amount, default), gaa2026 (largest 2026 enacted), change (largest House-minus-NEP on the same rows), name"
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 254,
+              "default": 50
+            },
+            "offset": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        }
+      },
+      {
+        "name": "get_hgab_2027_district",
+        "title": "One congressional district's DPWH offices",
+        "description": "One district: its card and representative, plus the full history of every office that serves it: FY2020–2026 enacted budgets and the FY2027 NEP (whole office) and House bill (named projects only), totals per Congress, the FY2027 six-group comparison with the source's uncertainty annotations (unconfirmed matches, different-stretch rows, reading markers, and lines held out because their office changed), notes, links to the office's DPWH project rows, and the residual (DPWH money on no district card), per year. A shared (tier B) office's figures are the whole office's and are not split. null = not found that year, never zero. These results are office associations: the district is one the office serves, and no project is assigned to it. When you report a figure, keep its tier; never split a shared total among the co-served districts; report the residual beside it; keep the annotations apart rather than folding them in. Nothing here attributes any project or amount to the representative. Keep the disclaimers the result carries.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "District id from list_hgab_2027_districts, e.g. 'leg:abra:lone'"
+            }
+          },
+          "required": [
+            "id"
           ]
         }
       }
@@ -572,6 +792,41 @@
             "year": {
               "type": "integer",
               "description": "Only acts enacted this year"
+            }
+          },
+          "required": [
+            "query"
+          ]
+        }
+      },
+      {
+        "name": "search_constitutions",
+        "title": "Search the Philippine Constitution",
+        "description": "Semantic search over Philippine Constitution provisions (preamble, articles, and sections). Returns {results: [...]} with the provision text and source links; results is empty (with a note) when nothing sufficiently relevant matches. Optional filters: year (1987) and article (Roman numeral such as III or IX-A).",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "Natural-language description of the constitutional provision or right"
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20,
+              "default": 5
+            },
+            "year": {
+              "type": "integer",
+              "description": "Only provisions from this constitution year, e.g. 1987"
+            },
+            "article": {
+              "type": "string",
+              "description": "Article filter, e.g. \"III\" or \"IX-A\""
+            },
+            "section": {
+              "type": "integer",
+              "description": "Section number within the article, e.g. 1"
             }
           },
           "required": [
@@ -1236,7 +1491,7 @@
     ]
   },
   "officials": {
-    "endpoint": "https://officials.bettergov.ph/mcp",
+    "endpoint": "https://dynasties.bettergov.ph/mcp",
     "tools": [
       {
         "name": "search_officials",

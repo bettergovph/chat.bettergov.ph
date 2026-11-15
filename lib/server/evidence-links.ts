@@ -5,7 +5,7 @@ import { isSafeCitationUrl } from "./policy.ts";
 import type { ToolResult } from "./tools.ts";
 
 export type EvidenceLink = { title: string; url: string; originalUrls?: string[] };
-const sourceFields = ["source_url", "officialRecordUrl", "officialProfileUrl", "official_url", "officialUrl", "sourceUrl", "source", "pdf_url", "pdfUrl", "website", "url"];
+const sourceFields = ["source_url", "preferred_source_url", "officialRecordUrl", "officialProfileUrl", "official_url", "officialUrl", "sourceUrl", "source", "pdf_url", "pdfUrl", "website", "url"];
 
 // Empty search containers and transport metadata must not manufacture a citation.
 function hasContent(value: unknown, depth = 0): boolean {
