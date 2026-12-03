@@ -51,6 +51,19 @@ export function citationEndpoint(tool: { provider: SourceId; remoteName?: string
   const name = tool.remoteName;
   const enc = (value: unknown) => encodeURIComponent(String(value ?? ""));
   const pick = (...keys: string[]) => Object.fromEntries(keys.map(key => [key, args[key]]));
+  if (tool.provider === "audits" || tool.provider === "salaries") {
+    const root = `https://${tool.provider}.bettergov.ph/api/v1`;
+    const paths: Record<string, string> = {
+      search_lgus: "/lgus", get_lgu: `/lgus/${enc(args.slug)}`, compare_lgus: "/compare",
+      search_people: "/people", get_person: `/people/${enc(args.slug)}`,
+      search_directory: "/directory", get_agency: `/directory/${enc(args.slug)}`,
+      get_overview: "/overview", get_regions: "/regions", get_region: `/regions/${enc(args.code)}`,
+      get_year_summary: `/years/${enc(args.year)}`, get_audit_opinions: "/opinions",
+      get_sources_and_r2: "/sources", get_sources_and_audit: "/sources",
+      get_sectors_and_tiers: "/sectors", get_indirect_benefits: "/indirect-benefits",
+    };
+    if (name && paths[name]) return withQuery(root + paths[name], Object.fromEntries(Object.entries(args).filter(([key]) => !["slug", "code"].includes(key))));
+  }
   if (tool.provider === "budget") {
     const root = "https://budget.bettergov.ph/api/v1";
     const dept = `/gaa/departments/${enc(args.department_id)}`;

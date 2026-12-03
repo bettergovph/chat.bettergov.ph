@@ -1,5 +1,5 @@
 {
-  "reviewedAt": "2026-11-15T14:24:39.473Z",
+  "reviewedAt": "2026-12-03T15:30:38.674Z",
   "operation": "tools/list",
   "sources": {
     "budget": {
@@ -12,25 +12,40 @@
       "toolCount": 5,
       "sha256": "f21b1b64b1406d6393cb2b916143d34b4ee5c134e8e9acd3bd3398dc7684f936"
     },
+    "bills": {
+      "endpoint": "https://bills.juris.ph/mcp",
+      "toolCount": 7,
+      "sha256": "50a0ae32893c48effd5efc28939dc765943bed08e14e9e49abdaf65932dd6041"
+    },
     "statistics": {
       "endpoint": "https://statistics.bettergov.ph/mcp",
       "toolCount": 6,
       "sha256": "edb6c9083b60ba95c55506e47faa4ad270f2a2a89b5b30c28d709e845df3060e"
     },
-    "bills": {
-      "endpoint": "https://bills.juris.ph/mcp",
-      "toolCount": 7,
-      "sha256": "50a0ae32893c48effd5efc28939dc765943bed08e14e9e49abdaf65932dd6041"
+    "asean": {
+      "endpoint": "https://asean.bettergov.ph/mcp",
+      "toolCount": 4,
+      "sha256": "42f6a3bed47eb8ffa91fdd64fe626907ae0f3cc9558c04825e4b6c0a2d2dcc00"
     },
     "officials": {
       "endpoint": "https://dynasties.bettergov.ph/mcp",
       "toolCount": 8,
       "sha256": "51eb45f74237798ae8186fc3baf721cf3ccefff4cd538c3876fa883d710c6293"
     },
-    "asean": {
-      "endpoint": "https://asean.bettergov.ph/mcp",
-      "toolCount": 4,
-      "sha256": "42f6a3bed47eb8ffa91fdd64fe626907ae0f3cc9558c04825e4b6c0a2d2dcc00"
+    "audits": {
+      "endpoint": "https://audits.bettergov.ph/mcp",
+      "toolCount": 9,
+      "sha256": "48b9852de79cf913bbd6d6d00d4b1950d71778dbc6ac694f630f0ebb4d123ff4"
+    },
+    "salaries": {
+      "endpoint": "https://salaries.bettergov.ph/mcp",
+      "toolCount": 10,
+      "sha256": "59612d40d4bce373c3267b55cba3ac3ce018bcfdae34ef3db87804a2f2ddea78"
+    },
+    "places": {
+      "endpoint": "https://placecheck.bettergov.ph/mcp",
+      "toolCount": 6,
+      "sha256": "100b13d7219d41c79bef9077621f480dc67906a1f133f0a9284c1ba264c8eee9"
     }
   }
 }

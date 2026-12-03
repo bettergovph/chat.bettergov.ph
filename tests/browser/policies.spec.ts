@@ -5,7 +5,7 @@ test("source directory uses main sites and unknown API citations fall back to th
   await page.goto("/");
   await page.getByRole("button", { name: "Our sources" }).click();
   const links = await page.locator(".source-directory > a").evaluateAll(nodes => nodes.map(node => ({ href: (node as HTMLAnchorElement).href, domain: node.querySelector(".source-domain")?.textContent })));
-  expect(links).toHaveLength(10);
+  expect(links).toHaveLength(14);
   for (const link of links) {
     expect(link.href).toBe(new URL(link.href).origin + "/");
     expect(link.domain).toBe(link.href);

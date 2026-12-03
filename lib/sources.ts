@@ -9,6 +9,10 @@ export const SOURCES = [
   { id: "statistics", name: "Philippine statistics", url: "https://statistics.bettergov.ph/api", description: "PSA datasets with units, releases and source provenance." },
   { id: "classification", name: "PSA classifications", url: "https://statistics.bettergov.ph/api#classification", description: "Geographic, industry and other classification codes." },
   { id: "asean", name: "ASEAN in Data", url: "https://asean.bettergov.ph/api", description: "Economic indicators and regional comparisons." },
+  { id: "audits", name: "LGU audited financial reports", url: "https://audits.bettergov.ph/docs", description: "COA LGU financial statements, audit opinions and findings; reported years and accounting standards vary." },
+  { id: "salaries", name: "Public officials’ compensation", url: "https://salaries.bettergov.ph/docs", description: "COA-reported salaries, allowances, benefits and agency/personnel directories, primarily for senior officials and board members." },
+  { id: "places", name: "Places & local governments", url: "https://placecheck.bettergov.ph/ai/", description: "Place profiles, barangays, population, local facilities and address-level area reports with source-specific dates and limits." },
+  { id: "crime", name: "Crime & public safety", url: "https://crimewatch.bettergov.ph/data/#api", description: "Recorded crime and public safety statistics, source tables and LGU-to-region context; regional figures are not local crime counts." },
 ] as const;
 export type SourceId = typeof SOURCES[number]["id"];
 export type RetrievalReference = { provider: SourceId; tool: string; transport: "MCP" | "REST" | "Meilisearch"; endpoint: string };

@@ -1691,5 +1691,815 @@
         }
       }
     ]
+  },
+  "audits": {
+    "endpoint": "https://audits.bettergov.ph/mcp",
+    "tools": [
+      {
+        "name": "search_lgus",
+        "title": "Search Philippine Provinces, Cities & Municipalities",
+        "description": "Search, filter, and sort 1,927 unified Philippine LGUs across CY 2002–2025 by name, province, region, PSGC code, LGU tier, income class, or latest audit opinion. Returns slugs to pass to get_lgu or compare_lgus.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "q": {
+              "type": "string",
+              "description": "Search text matched against LGU name, province, region, or PSGC code"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "province",
+                "city",
+                "municipality"
+              ]
+            },
+            "region": {
+              "type": "string",
+              "description": "Region code (e.g. NCR, CAR, R01–R13, NIR, BARMM)"
+            },
+            "province": {
+              "type": "string",
+              "description": "Optional province name filter"
+            },
+            "income_class": {
+              "type": "string",
+              "description": "PSA income class (1st–6th)"
+            },
+            "opinion": {
+              "type": "string",
+              "enum": [
+                "Unmodified",
+                "Qualified",
+                "Adverse",
+                "Disclaimer",
+                "Not Audited"
+              ]
+            },
+            "sort": {
+              "type": "string",
+              "enum": [
+                "assets",
+                "revenue",
+                "pop",
+                "assets_per_capita",
+                "cagr",
+                "years",
+                "name"
+              ],
+              "default": "assets"
+            },
+            "order": {
+              "type": "string",
+              "enum": [
+                "desc",
+                "asc"
+              ]
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 25
+            },
+            "offset": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        }
+      },
+      {
+        "name": "get_lgu",
+        "title": "Get LGU 24-Year Financial Dossier & Reconstructed Statements",
+        "description": "Retrieve full 24-year financials (2002–2025), reconstructed Balance Sheet, Income/Performance, Cash Flows (including expanded 2002–2007 sub-accounts), Barangay aggregates (2010–2025), COA audit opinions with itemized CY 2017–2025 findings/reasons, per-capita ratios, and peer median benchmarks for one LGU by slug or PSGC code.",
+        "inputSchema": {
+          "type": "object",
+          "required": [
+            "slug"
+          ],
+          "properties": {
+            "slug": {
+              "type": "string",
+              "description": "LGU slug (e.g. city-makati, province-cebu) or 10-digit PSGC code"
+            },
+            "year": {
+              "type": "integer",
+              "minimum": 2002,
+              "maximum": 2025,
+              "description": "Fiscal year to spotlight in reconstructed_statement"
+            }
+          }
+        }
+      },
+      {
+        "name": "compare_lgus",
+        "title": "Compare 2 to 5 LGUs Across 24 Years (2002–2025)",
+        "description": "Compare 2–5 Provinces, Cities, or Municipalities side-by-side over 2002–2025 on Assets, Revenue, Expenses, Equity, Surplus, Assets per Capita, or Revenue per Capita.",
+        "inputSchema": {
+          "type": "object",
+          "required": [
+            "slugs"
+          ],
+          "properties": {
+            "slugs": {
+              "type": "string",
+              "description": "Comma-separated 2–5 LGU slugs or PSGC codes (e.g. city-makati,city-cebu-cebu,city-davao)"
+            },
+            "year": {
+              "type": "integer",
+              "minimum": 2002,
+              "maximum": 2025,
+              "default": 2025
+            },
+            "metric": {
+              "type": "string",
+              "enum": [
+                "assets",
+                "revenue",
+                "expenses",
+                "equity",
+                "surplus",
+                "assets_per_capita",
+                "revenue_per_capita"
+              ],
+              "default": "assets"
+            }
+          }
+        }
+      },
+      {
+        "name": "get_overview",
+        "title": "Get Macro 24-Year National LGU Overview (2002–2025)",
+        "description": "Get combined national LGU Balance Sheet & Performance totals across 2002–2025 by tier, 18-region summaries, audit opinion trajectory, FY 2025 highlights, and peer benchmarks.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      {
+        "name": "get_regions",
+        "title": "List All 18 Philippine Regions & 24-Year Totals",
+        "description": "Get summary statistics, FY 2025 unmodified opinion rates, and 24-year time series for all 18 Philippine regions.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      {
+        "name": "get_region",
+        "title": "Get Single Region 24-Year Breakdown & LGU Roster",
+        "description": "Get 24-year tier series (provinces, cities, municipalities) and ranked constituent LGUs for one region.",
+        "inputSchema": {
+          "type": "object",
+          "required": [
+            "code"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "description": "Region code (NCR, CAR, R01–R13, NIR, BARMM)"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "province",
+                "city",
+                "municipality"
+              ]
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500,
+              "default": 100
+            },
+            "offset": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        }
+      },
+      {
+        "name": "get_year_summary",
+        "title": "Get Nationwide Snapshot for One Fiscal Year (2002–2025)",
+        "description": "Get national totals and paginated LGU + optional Barangay aggregate tables for any single fiscal year from CY 2002 to CY 2025.",
+        "inputSchema": {
+          "type": "object",
+          "required": [
+            "year"
+          ],
+          "properties": {
+            "year": {
+              "type": "integer",
+              "minimum": 2002,
+              "maximum": 2025
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "province",
+                "city",
+                "municipality"
+              ]
+            },
+            "region": {
+              "type": "string",
+              "description": "Optional region filter (e.g. NCR, R04A)"
+            },
+            "q": {
+              "type": "string",
+              "description": "Optional LGU or province name filter"
+            },
+            "include_barangays": {
+              "type": "boolean",
+              "default": false
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            },
+            "offset": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        }
+      },
+      {
+        "name": "get_audit_opinions",
+        "title": "Get COA LGU Audit Opinions & Findings Summary (2008–2010, 2012, 2017–2025)",
+        "description": "Get national audit opinion breakdown across audited years, itemized COA audit findings category summary (CY 2017–2025), FY 2025 regional Unmodified rates, and filterable LGU opinion listings.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "opinion": {
+              "type": "string",
+              "enum": [
+                "Unmodified",
+                "Qualified",
+                "Adverse",
+                "Disclaimer",
+                "Not Audited"
+              ]
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "province",
+                "city",
+                "municipality"
+              ]
+            },
+            "region": {
+              "type": "string"
+            },
+            "q": {
+              "type": "string"
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            },
+            "offset": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        }
+      },
+      {
+        "name": "get_sources_and_r2",
+        "title": "Get COA Sources, Accounting Eras, PSGC Coverage & R2 URLs",
+        "description": "Get accounting era documentation (NGAS, PPSAS, IPSAS), PSA PSGC Q2 2024 match coverage, and direct Cloudflare R2 links to CSVs and SQLite warehouse.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {}
+        }
+      }
+    ]
+  },
+  "salaries": {
+    "endpoint": "https://salaries.bettergov.ph/mcp",
+    "tools": [
+      {
+        "name": "search_people",
+        "title": "Search Government Officials (Global People Directory)",
+        "description": "Search, filter, and sort across all 42,479 Philippine government officials reported in COA ROSA (2009–2025) by name, agency, acronym (e.g. BSP, DFA, DOH), position, tier, sector, initial letter, or year. Returns slugs to pass to get_person.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "q": {
+              "type": "string",
+              "description": "Search words matched against name, agency, acronym, position, tier, and sector"
+            },
+            "letter": {
+              "type": "string",
+              "description": "Optional first letter of official surname (A–Z)"
+            },
+            "sector": {
+              "type": "string",
+              "enum": [
+                "NGAs",
+                "GOCCs",
+                "Water Districts",
+                "SUCs",
+                "Private Sector"
+              ],
+              "description": "Filter by government sector"
+            },
+            "tier": {
+              "type": "string",
+              "description": "Filter by position tier (e.g. GOCC CEO / President, Board Chair / Member)"
+            },
+            "agency": {
+              "type": "string",
+              "description": "Substring match on any agency served across career"
+            },
+            "year": {
+              "type": "integer",
+              "minimum": 2009,
+              "maximum": 2025,
+              "description": "Restrict to officials reported in this year and include that year amount & rank"
+            },
+            "hide_zero": {
+              "type": "boolean",
+              "description": "Exclude non-compensated / ₱0.00 ex-officio officials"
+            },
+            "sort": {
+              "type": "string",
+              "enum": [
+                "total",
+                "avg",
+                "peak",
+                "latest",
+                "years",
+                "name"
+              ],
+              "default": "total"
+            },
+            "order": {
+              "type": "string",
+              "enum": [
+                "desc",
+                "asc"
+              ]
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 25
+            },
+            "offset": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        }
+      },
+      {
+        "name": "get_person",
+        "title": "Get Government Official Profile & Itemized Pay",
+        "description": "Get full multi-year compensation history, agencies served, Part VI itemized pay breakdown (Basic Salary, PERA, Allowances, Bonuses, EME, Confidential & Intelligence Fund in 2010/2012, Indirect Benefits PHP/USD), and agency appointments for one official.",
+        "inputSchema": {
+          "type": "object",
+          "required": [
+            "slug"
+          ],
+          "properties": {
+            "slug": {
+              "type": "string",
+              "description": "Official slug from search_people (e.g. remolona-eli-jr-mendiola)"
+            },
+            "year": {
+              "type": "integer",
+              "minimum": 2009,
+              "maximum": 2025,
+              "description": "Year to inspect itemized pay and appointments (defaults to latest reported year)"
+            }
+          }
+        }
+      },
+      {
+        "name": "search_directory",
+        "title": "Search Departments & Agencies (Global Directory)",
+        "description": "Search, filter, and sort all 1,558 Philippine government departments, agencies, GOCCs, Water Districts, and SUCs (2009–2025). Returns agency slugs to pass to get_agency.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "q": {
+              "type": "string",
+              "description": "Search agency name, sector, or region"
+            },
+            "letter": {
+              "type": "string",
+              "description": "Optional first letter of agency name (A–Z)"
+            },
+            "sector": {
+              "type": "string",
+              "enum": [
+                "NGAs",
+                "GOCCs",
+                "Water Districts",
+                "SUCs"
+              ]
+            },
+            "region": {
+              "type": "string",
+              "description": "Region substring (e.g. NCR, REGION IV-A, CAR)"
+            },
+            "year": {
+              "type": "integer",
+              "minimum": 2009,
+              "maximum": 2025,
+              "description": "Return metrics for a specific year instead of all-years cumulative"
+            },
+            "min_officials": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "sort": {
+              "type": "string",
+              "enum": [
+                "total",
+                "avg",
+                "officials",
+                "max_pay",
+                "yoy",
+                "name"
+              ],
+              "default": "total"
+            },
+            "order": {
+              "type": "string",
+              "enum": [
+                "desc",
+                "asc"
+              ]
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 25
+            },
+            "offset": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        }
+      },
+      {
+        "name": "get_agency",
+        "title": "Get Department / Agency Profile & Officials Roster",
+        "description": "Get cumulative and yearly officials payout history plus the reported officials roster for a specific agency and year.",
+        "inputSchema": {
+          "type": "object",
+          "required": [
+            "slug"
+          ],
+          "properties": {
+            "slug": {
+              "type": "string",
+              "description": "Agency slug from search_directory (e.g. bangko-sentral-ng-pilipinas)"
+            },
+            "year": {
+              "type": "integer",
+              "minimum": 2009,
+              "maximum": 2025,
+              "description": "Roster year to inspect (defaults to agency latest reported year)"
+            },
+            "roster_limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500,
+              "default": 100
+            }
+          }
+        }
+      },
+      {
+        "name": "get_overview",
+        "title": "Get Macro 17-Year Overview (2009–2025)",
+        "description": "Get headline totals, annual trends across Years 2009–2025, sector totals, top cumulative earners, and multi-board leaders.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      {
+        "name": "get_year_summary",
+        "title": "Get Annual COA ROSA Snapshot for a Year",
+        "description": "Get total compensation, median/mean/P90 pay, pay component mix, sector breakdown, position tiers, top agencies, top officials, and source PDF URL for a specific year (2009–2025).",
+        "inputSchema": {
+          "type": "object",
+          "required": [
+            "year"
+          ],
+          "properties": {
+            "year": {
+              "type": "integer",
+              "minimum": 2009,
+              "maximum": 2025
+            },
+            "top_limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          }
+        }
+      },
+      {
+        "name": "get_sectors_and_tiers",
+        "title": "Get Sector & Position Tier Benchmarks",
+        "description": "Compare official compensation across NGAs, GOCCs, Water Districts, SUCs, and leadership position tiers (all years or a single year).",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "year": {
+              "type": "integer",
+              "minimum": 2009,
+              "maximum": 2025
+            }
+          }
+        }
+      },
+      {
+        "name": "get_regions",
+        "title": "Get Regional Compensation (Water Districts & SUCs)",
+        "description": "Get regional compensation totals, Year 2025 averages, and medians for Philippine Water Districts and State Universities & Colleges.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "sector": {
+              "type": "string",
+              "enum": [
+                "Water Districts",
+                "SUCs"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "name": "get_indirect_benefits",
+        "title": "Get Indirect Benefits (Provident Fund & Foreign Service Allowances)",
+        "description": "Get Part V Indirect Benefits (Provident Fund in PHP and Foreign Service Allowances in USD) by agency across 2015–2025 plus top Year 2025 recipients.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "year": {
+              "type": "integer",
+              "minimum": 2015,
+              "maximum": 2025
+            },
+            "q": {
+              "type": "string",
+              "description": "Optional filter by official or agency name/acronym (e.g. DFA, BSP, GSIS)"
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          }
+        }
+      },
+      {
+        "name": "get_sources_and_audit",
+        "title": "Get Official COA Source PDFs, R2 Downloads & Cross-Check Audit",
+        "description": "Get the 17 official COA ROSA PDFs (2009–2025) with SHA-256 fingerprints, direct R2 PDF/Parquet/CSV download URLs, and automated reconciliation cross-checks.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "year": {
+              "type": "integer",
+              "minimum": 2009,
+              "maximum": 2025
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "EXACT",
+                "EXPLAINED",
+                "WARN"
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  "places": {
+    "endpoint": "https://placecheck.bettergov.ph/mcp",
+    "tools": [
+      {
+        "name": "geocode_address",
+        "title": "Find an address in the Philippines",
+        "description": "Turns a Philippine address, landmark or \"lat, lon\" pair into coordinates (OpenStreetMap Nominatim). Returns up to `limit` candidates with how precisely each pins the address (exact, street or area). Use it when an address is ambiguous; get_area_report geocodes on its own.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 300,
+              "description": "Address, landmark or \"14.5995, 120.9842\""
+            },
+            "limit": {
+              "description": "Default 5",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            }
+          },
+          "required": [
+            "query"
+          ]
+        },
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      {
+        "name": "get_area_report",
+        "title": "Area report for an address or point",
+        "description": "Everything PlaceCheck knows about one spot in the Philippines: schools, amenities and transport within 1 km (OpenStreetMap), a noise estimate, the 2020 census for its barangay, city poverty incidence (PSA), BSP housing prices, facility counts for the city, air quality over the last 12 months (OpenWeather, modelled, nearest sampled point within 25 km) and, where configured, the nearest monitoring station’s live reading (WAQI), Project NOAH flood/landslide/debris-flow/storm-surge hazard at the exact point, and regional crime (CrimeWatch). Pass either an address or lat and lon. Takes a few seconds; sections that fail are listed under `unavailable`.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "address": {
+              "description": "Address or landmark; the best match is used",
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 300
+            },
+            "lat": {
+              "type": "number",
+              "minimum": 4,
+              "maximum": 22
+            },
+            "lon": {
+              "type": "number",
+              "minimum": 116,
+              "maximum": 128
+            }
+          }
+        },
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      {
+        "name": "search_places",
+        "title": "Search Philippine places by name",
+        "description": "Finds regions, provinces, cities, municipalities and barangays by name and returns their PSGC codes and parents. Narrow with commas: \"San Isidro, Nueva Ecija\", or \"Lahug, Cebu City\" for a barangay (barangays are only searched inside the city named after the comma).",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 200
+            },
+            "level": {
+              "description": "municity = city or municipality",
+              "type": "string",
+              "enum": [
+                "region",
+                "province",
+                "municity",
+                "barangay"
+              ]
+            },
+            "limit": {
+              "description": "Default 10",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          "required": [
+            "query"
+          ]
+        },
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      {
+        "name": "get_place_profile",
+        "title": "Profile of a city, municipality, province, region or barangay",
+        "description": "Area-wide figures for a PSGC code (from search_places): population and age (2020 census), poverty incidence, BSP housing prices, counts of schools, hospitals, health facilities and shops per 10,000 people compared with the province and the Philippines, air quality for a city or municipality the air quality dataset samples, and regional crime. For a barangay, its census figures within its city. No point-level hazards or walking-distance amenities; use get_area_report for an address.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "psgc": {
+              "type": "string",
+              "pattern": "^\\d{9,10}$",
+              "description": "9 or 10-digit PSGC code"
+            }
+          },
+          "required": [
+            "psgc"
+          ]
+        },
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      {
+        "name": "list_barangays",
+        "title": "Barangays of a city or municipality",
+        "description": "Every barangay in a city or municipality with its PSGC code, 2020 population and median age, largest first.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "municity_psgc": {
+              "type": "string",
+              "pattern": "^\\d{9,10}$",
+              "description": "City or municipality PSGC code from search_places"
+            }
+          },
+          "required": [
+            "municity_psgc"
+          ]
+        },
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      },
+      {
+        "name": "list_sources",
+        "title": "Data sources, licences and limits",
+        "description": "Where every PlaceCheck figure comes from, its licence, and what the data cannot tell you. Use when citing figures or when asked how reliable they are.",
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {}
+        },
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "execution": {
+          "taskSupport": "forbidden"
+        }
+      }
+    ]
   }
 }

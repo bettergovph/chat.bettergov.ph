@@ -24,7 +24,7 @@ test("desktop chat, suggestions, source links, conversation switching and error 
   await page.screenshot({ path: "outputs/kuya-j-desktop.png", fullPage: true });
   await page.getByRole("button", { name: "Our sources" }).click();
   await expect(page.getByRole("heading", { name: "Knowledge you can trace" })).toBeVisible();
-  await expect(page.locator(".source-directory > a")).toHaveCount(10);
+  await expect(page.locator(".source-directory > a")).toHaveCount(14);
   await page.getByRole("button", { name: "Close", exact: true }).click();
   await page.getByRole("button", { name: /National budget How much/ }).click();
   await expect(page.getByRole("textbox", { name: "Your question for Kuya J" })).toHaveValue(/2026/);

@@ -59,8 +59,8 @@ test("About content and PNG attribution remain readable with JavaScript disabled
   try {
     await page.goto("/about");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your Philippine AI companion");
-    await expect(page.getByRole("heading", { name: "Explore our 10 knowledge sources" })).toBeVisible();
-    await expect(page.locator('.policy-document a[target="_blank"]')).toHaveCount(10);
+    await expect(page.getByRole("heading", { name: "Explore our 14 knowledge sources" })).toBeVisible();
+    await expect(page.locator('.policy-document a[target="_blank"]')).toHaveCount(14);
     const logo = page.locator(".bettergov-attribution img");
     await expect(logo).toHaveAttribute("src", "/brand/bettergov-horizontal-primary.png");
     expect(await logo.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth === 5000)).toBe(true);

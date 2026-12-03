@@ -7,7 +7,7 @@ import { pageMetadata } from "@/lib/site-metadata";
 import { SOURCES } from "@/lib/sources";
 import { sourceRootUrl } from "@/lib/citations";
 
-export const metadata = pageMetadata("/about", "About Kuya J — Philippine AI Assistant | BetterGov.ph", "Meet Kuya J, BetterGov.ph’s Philippine AI assistant. Explore its knowledge sources for services, laws, budgets, public projects and statistics.");
+export const metadata = pageMetadata("/about", "About Kuya J — Philippine AI Assistant | BetterGov.ph", "Meet Kuya J, BetterGov.ph’s Philippine AI assistant. Explore its knowledge sources for services, laws, budgets, audited finances, compensation, places and public safety.");
 
 export default function AboutPage() {
   return <main className="policy-page">
@@ -16,7 +16,7 @@ export default function AboutPage() {
     <article className="policy-document" id="about-content">
       <div className="policy-brand"><KuyaJLogo decorative /><span>KUYA J · BETTERGOV.PH</span></div>
       <h1>Your Philippine AI companion</h1>
-      <p className="policy-summary">Kuya J helps you explore Philippine government services, laws, budgets and public data in one conversation. Ask in English, Filipino or Taglish, and follow the sources behind an answer.</p>
+      <p className="policy-summary">Kuya J helps you explore Philippine government services, laws, budgets, audited finances, public compensation, places and public safety data in one conversation. Ask in English, Filipino or Taglish, and follow the sources behind an answer.</p>
       <section><h2>Public knowledge, made clearer</h2><p>Find guidance on applying for a passport, look up a Republic Act, explore bills in Congress, or ask about infrastructure projects and national spending. Kuya J brings together information from specialized Philippine knowledge bases maintained across BetterGov and Juris projects.</p><p>This is an independent community initiative by BetterGov.ph. Kuya J is not an official government service and does not submit applications or make decisions for government agencies.</p></section>
       <section><h2>How answers come together</h2><p>Kuya J identifies which sources may help with your question, retrieves relevant records through their APIs or tools, and combines useful information into a readable answer. When a question spans several sources, it can bring those results together. References let you explore the knowledge bases used.</p><p>Source coverage and availability vary. AI can make mistakes or misinterpret a record, even when it includes references. Check important details with the relevant agency or a qualified professional.</p></section>
       <section><h2>Explore our {SOURCES.length} knowledge sources</h2><ul>{SOURCES.map(source => {

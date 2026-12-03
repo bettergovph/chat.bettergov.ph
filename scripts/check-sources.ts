@@ -1,5 +1,13 @@
+import { SOURCES } from "../lib/sources.ts";
 import { getTools, executeTool } from "../lib/server/tools.ts";
 const checks: [string, Record<string, unknown>][] = [
+  ["audits__search_lgus", { q: "Makati", limit: 1 }],
+  ["salaries__search_people", { q: "Remolona", limit: 1 }],
+  ["salaries__search_directory", { q: "Bangko Sentral", limit: 1 }],
+  ["places__search_places", { query: "Marikina", limit: 1 }],
+  ["crime_catalog", { query: "monthly crime rate", limit: 2 }],
+  ["crime_places", { query: "Marikina", limit: 1 }],
+  ["crime_query", { dataset: "psy-17-4", indicator: "amcr", region: "1300000000", year: 2024, limit: 2 }],
   ["services_search", { query: "passport", limit: 2 }],
   ["budget__get_gaa_year_snapshot", { year: 2026 }],
   ["budget__get_hgab_2027_overview", {}],
@@ -14,7 +22,7 @@ const checks: [string, Record<string, unknown>][] = [
   ["classification_lookup", { path: "" }],
   ["asean__list_countries", {}],
 ];
-const tools = getTools(["services", "budget", "juris", "bills", "officials", "dpwh", "flood", "statistics", "classification", "asean"]);
+const tools = getTools(SOURCES.map(source => source.id));
 for (let i = 0; i < checks.length; i += 2) {
   await Promise.all(checks.slice(i, i + 2).map(async ([name, args]) => {
     const start = Date.now();

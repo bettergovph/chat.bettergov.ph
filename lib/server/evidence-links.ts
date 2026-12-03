@@ -5,7 +5,7 @@ import { isSafeCitationUrl } from "./policy.ts";
 import type { ToolResult } from "./tools.ts";
 
 export type EvidenceLink = { title: string; url: string; originalUrls?: string[] };
-const sourceFields = ["source_url", "preferred_source_url", "officialRecordUrl", "officialProfileUrl", "official_url", "officialUrl", "sourceUrl", "source", "pdf_url", "pdfUrl", "website", "url"];
+const sourceFields = ["source_url", "preferred_source_url", "placecheckUrl", "webUrl", "api_url", "officialRecordUrl", "officialProfileUrl", "official_url", "officialUrl", "sourceUrl", "source", "pdf_url", "pdfUrl", "website", "url"];
 
 // Empty search containers and transport metadata must not manufacture a citation.
 function hasContent(value: unknown, depth = 0): boolean {
@@ -15,7 +15,11 @@ function hasContent(value: unknown, depth = 0): boolean {
   return typeof value === "string" ? Boolean(value.trim()) : true;
 }
 
-export function evidenceLinks(result: ToolResult): EvidenceLink[] {
+export function evidenceLinks(result: ToolResult, options: { includeDiscoveryReferences?: boolean } = {}): EvidenceLink[] {
+  // CrimeWatch catalog entries describe availability, not returned observations.
+  // For research turns, keep their IDs/URLs in context without registering numeric
+  // citations for tables that were never queried. Catalog-only questions can cite them.
+  if (result.tool === "crime_catalog" && options.includeDiscoveryReferences === false) return [];
   if (!hasContent(result.data)) return [];
   const found = new Map<string, EvidenceLink>();
   const unassignedOriginals: string[] = [];
@@ -40,7 +44,7 @@ export function evidenceLinks(result: ToolResult): EvidenceLink[] {
     if (!isRecord(value)) return;
     // get_bill wraps its canonical URL around discovery/measure records and versions.
     const record = isRecord(value.measure) ? value.measure : isRecord(value.discovery) ? value.discovery : value;
-    const title = String(record.title ?? record.shortTitle ?? record.longTitle ?? record.case_title ?? record.service ?? record.displayName ?? record.display_name ?? record.canonicalName ?? record.name ?? record.office_name ?? record.office ?? record.description ?? parentTitle).slice(0, 180);
+    const title = String(record.title ?? record.shortTitle ?? record.longTitle ?? record.case_title ?? record.service ?? record.displayName ?? record.display_name ?? record.canonicalName ?? record.name ?? record.agency ?? record.office_name ?? record.office ?? record.description ?? parentTitle).slice(0, 180);
     const urls = [...sourceFields.map(key => value[key]), isRecord(value.links) ? value.links.api : undefined]
       .flatMap(value => {
         if (typeof value !== "string" || value.startsWith("//") || value.includes("\\")) return [];
@@ -56,7 +60,7 @@ export function evidenceLinks(result: ToolResult): EvidenceLink[] {
       ? `${site}person/${value.province_slug}/${value.id}` : undefined;
     const project = result.provider === "dpwh" && typeof value.contractId === "string" && /^[A-Za-z0-9_-]+$/.test(value.contractId)
       ? `${site}dpwh/projects/${value.contractId}` : undefined;
-    const canonical = [isRecord(value.links) ? value.links.page : undefined, value.page_url, value.pageUrl, directory, dataset, official, project, value.url, ...urls]
+    const canonical = [isRecord(value.links) ? value.links.page : undefined, value.page_url, value.pageUrl, value.placecheckUrl, directory, dataset, official, project, value.url, ...urls]
       .map(page).find(Boolean);
     const link = canonical ? add(title, canonical) : parent;
     if (link) originals(link, urls);

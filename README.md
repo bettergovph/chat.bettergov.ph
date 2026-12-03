@@ -185,12 +185,16 @@ The terms include AI accuracy and professional-advice limitations, responsible u
 | PSA statistics | `https://statistics.bettergov.ph/mcp` |
 | PSA classifications | `https://statistics.bettergov.ph/api/classification` |
 | ASEAN economic indicators | `https://asean.bettergov.ph/mcp` |
+| LGU audited financial reports | `https://audits.bettergov.ph/mcp` |
+| Officials’ compensation and directories | `https://salaries.bettergov.ph/mcp` |
+| Places, local governments and area reports | `https://placecheck.bettergov.ph/mcp` |
+| Recorded crime and public safety | Read-only static JSON under `https://crimewatch.bettergov.ph/data/v1/` |
 
-The MCP tool catalog was refreshed and reviewed on **15 November 2026**: **55 MCP tools across six servers**, plus four custom adapters (**59 total**). The budget catalog includes six FY2027 House bill comparison tools, Juris includes constitutional-provision search, and officials/election lookups use the current `dynasties.bettergov.ph` deployment. `lib/server/mcp-catalog.meta.json` records the review time, endpoints, counts and tool-list hashes. Debug shows the catalog review time when source tools are selected.
+The MCP tool catalog was refreshed and reviewed on **3 December 2026**: **80 MCP tools across nine servers**, plus seven custom adapters (**87 total**). The budget catalog includes six FY2027 House bill comparison tools, Juris includes constitutional-provision search, and officials/election lookups use the current `dynasties.bettergov.ph` deployment. `lib/server/mcp-catalog.meta.json` records the review time, endpoints, counts and tool-list hashes. Debug shows the catalog review time when source tools are selected.
 
 Run `npm run sources:catalog` to compare live tool definitions with the reviewed snapshot. It exits nonzero on drift or unreachable/invalid catalogs, follows bounded `tools/list` pagination, and never executes tools or changes application configuration. A weekly/manual GitHub Actions check runs the same command without provider credentials or paid AI calls. After reviewing changes and updating adapters/citations as needed, run `npm run sources:catalog -- --write-reviewed` to refresh all catalogs and metadata together. A failed source leaves the existing snapshot intact. Nothing is auto-imported into the running chatbot.
 
-Run `npm run sources:check` for read-only adapter smoke tests, including the new House bill and constitutional lookups. Set your own `MEILI_API_KEY` for the services check; other source checks require no keys. Live checks verify current reachability/contracts, not that every upstream record or data vintage is complete or current.
+Run `npm run sources:check` for read-only adapter smoke tests, including the House bill, Constitution, audit, compensation, place and CrimeWatch lookups. Set your own `MEILI_API_KEY` for the services check; other source checks require no keys. Live checks verify current reachability/contracts, not that every upstream record or data vintage is complete or current.
 
 Adapters were also checked against the seven existing provider projects on this VM. See [provider integration notes](docs/provider-integration-notes.md) for the implementation references, supported filters and coverage limits. Flood search is a bounded geocoded sample without pagination; classification records retain their snapshot versions; general search includes only published service records alongside agency and website records.
 
@@ -238,3 +242,14 @@ The chat shell tracks `visualViewport` height and offset, since embedded browser
 ## Publishing the source
 
 Use a reviewed release branch with clean history. Run `npm run check:public`, then `node scripts/check-public-source.mjs --ref=YOUR_RELEASE_BRANCH`. Earlier development history may contain private configuration even after the latest files are cleaned. Publish only the reviewed branch, not all local branches/tags. A source export created with `git archive YOUR_RELEASE_BRANCH` excludes ignored local secrets and Git history.
+
+### Audit, compensation, place and crime coverage
+
+The four additional source families bring the directory to **14 sources**. Jev’s existing batched request now contains **21 input questions**: five screening Nouls, fourteen source-relevance Nouls, one primary-source Choice and one lookup-kind Choice. No extra routing round trip is added. Source-specific coverage descriptions distinguish audited LGU finances from budget appropriations, compensation from elections, and point hazards from flood-control contracts.
+
+- **Audits:** nine MCP tools expose LGU COA financial statements, opinions, findings and comparisons. The published catalog currently covers LGUs, **not national department audit reports**. Preserve fiscal year, accounting standards, population bases and normalized exact PHP values. An audit opinion is not a finding of criminal liability.
+- **Salaries:** ten MCP tools expose COA ROSA histories and agency/personnel directories, primarily for senior officials and governing boards. Gross compensation is not take-home pay; basic pay and total compensation differ. PHP and USD indirect benefits remain separate. Roster and top-result limits are bounded to 30.
+- **PlaceCheck:** six MCP tools expose place search/profiles, barangays, sources, geocoding and point reports. A profile is area-wide; point-level hazards require an area report. Keep census/poverty dates, geocoder precision, missing sections, modelled air-quality labels and mapped-amenity caveats. Addresses can pass to Nominatim, as disclosed in Privacy.
+- **CrimeWatch:** `crime_catalog` discovers source tables, indicators, units, regional codes and breakdowns; `crime_places` finds an LGU’s containing region; `crime_query` filters one official dataset using exact IDs, region, year and breakdown. Pagination describes matching rows, never crime totals. The adapter retains source metadata, null/status/flags, indicator-specific units, quality issues and series breaks. Crime measurements are national/regional; an LGU page does **not** make them LGU crime counts. Provisional statements, surveys and independent counts are not mixed into official bundles.
+
+Citations prefer public LGU, person, agency, PlaceCheck and CrimeWatch dataset-section pages. API endpoints and original publishers remain provenance in Debug. Live guardrail fixtures cover all four routes, mixed-source research and the existing excluded requests.

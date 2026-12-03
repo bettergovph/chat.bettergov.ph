@@ -1,3 +1,4 @@
+import { crimeTools, executeCrimeTool } from "./crimewatch.ts";
 import catalog from "./mcp-catalog.json";
 import catalogMetadata from "./mcp-catalog.meta.json";
 import { SOURCES, type SourceId, type RetrievalReference } from "../sources.ts";
@@ -14,6 +15,7 @@ const objectSchema = (properties: Schema, required: string[] = []): Schema => ({
 const query = { type: "string", maxLength: 500, description: "Short search terms in English, a place name or contract identifier. Do not send an entire question when keywords suffice." };
 const limit = { type: "integer", minimum: 1, maximum: 20, default: 6 };
 const CUSTOM_TOOLS: Tool[] = [
+  ...crimeTools,
   { name: "services_search", provider: "services", description: "Search BetterGov's published services, agency directory and government websites. Optionally filter by record type. Returns source links; do not invent requirements or fees absent from these records.", parameters: objectSchema({ query, limit, type: { type: "string", enum: ["service", "directory_item", "website"] }, offset: { type: "integer", minimum: 0, maximum: 10000 } }, ["query"]) },
   { name: "dpwh_search", provider: "dpwh", description: "Search DPWH infrastructure projects by location, contractor, project name or contract ID. Returns recorded status, PHP budget, dates and pagination. A sample is not a national total.", parameters: objectSchema({ query, limit, page: { type: "integer", minimum: 1, maximum: 100 } }, ["query"]) },
   { name: "flood_search", provider: "flood", description: "Search geocoded flood control projects by a single place, contractor, phrase or contract ID. q is a substring, not a multi-keyword AND search. Only projects with coordinates are covered. Optional bbox narrows geography. Returns a bounded sample, PHP amounts and recorded progress; there is NO offset/pagination. Narrow the query or bbox instead. Do not infer national totals from hits or treat estimatedTotalHits as an audited count.", parameters: objectSchema({ query, limit, bbox: { type: "array", items: { type: "number" }, minItems: 4, maxItems: 4, description: "West longitude, south latitude, east longitude, north latitude in degrees. West < east, south < north. Use known bounds only." } }, ["query"]) },
@@ -47,14 +49,19 @@ function checkSchema(value: unknown, schema: Schema, depth = 0): boolean {
 }
 export function validateToolArguments(tool: Tool, value: unknown): asserts value is Record<string, unknown> {
   if (!isRecord(value) || !checkSchema(value, tool.parameters)) throw new Error("Invalid tool arguments. Follow the supplied schema.");
+  if (tool.provider === "places" && tool.remoteName === "get_area_report") {
+    const point = typeof value.lat === "number" && typeof value.lon === "number";
+    if ((!point && typeof value.address !== "string") || ((value.lat !== undefined || value.lon !== undefined) && !point)) throw new Error("Provide an address or both latitude and longitude.");
+  }
 }
 export async function executeTool(tool: Tool, args: Record<string, unknown>, signal: AbortSignal, onRequest?: (request: ToolRequest) => void): Promise<ToolResult> {
   validateToolArguments(tool, args);
+  if (tool.provider === "crime") return executeCrimeTool(tool, args, signal, onRequest);
   const title = `${SOURCES.find(s => s.id === tool.provider)!.name} — ${tool.remoteName?.replaceAll("_", " ") ?? String(args.query ?? args.path ?? "lookup")}`;
   if (tool.remoteName && tool.endpoint) {
     const bounded = { ...args };
     const properties = tool.parameters.properties as Record<string, Schema> | undefined;
-    for (const key of ["limit", "per_page", "bills_limit"]) {
+    for (const key of ["limit", "per_page", "bills_limit", "roster_limit", "top_limit"]) {
       if (typeof bounded[key] === "number") bounded[key] = Math.min(bounded[key] as number, 30);
       else if (properties?.[key]) bounded[key] = Math.min(Number(properties[key].default ?? 30), 30);
     }
@@ -96,7 +103,7 @@ export function compactEvidence(data: unknown): string {
   let truncated = false;
   // Providers often append provenance and full text AFTER very long row/summary arrays.
   // Keep those fields ahead of samples so size limits cannot silently erase their caveats.
-  const priority = (key: string) => /^(meta|coverage|.*note|scope|unit|source|source_url|sourceUpdated|retrieved|release|selection|checked|updatedAt|fetchedAt|snapshot|.*count|.*total.*|next.*|.*cursor|truncated|has_more|title|id|disclaimers|rules|not_additive_across_versions|unconfirmed_.*|residual|tier)$/i.test(key) ? 0 : key === "full_text" ? 1 : 2;
+  const priority = (key: string) => /^(meta|coverage|.*note|scope|unit|source|source_url|sourceUpdated|retrieved|release|selection|checked|updatedAt|fetchedAt|snapshot|.*count|.*total.*|next.*|.*cursor|truncated|has_more|title|id|disclaimers?|caveats?|warnings?|limitations|unavailable|geography|status|flags|indicators|breakdowns|quality|series_breaks|rules|not_additive_across_versions|unconfirmed_.*|residual|tier)$/i.test(key) ? 0 : key === "full_text" ? 1 : 2;
   const walk = (value: unknown, depth = 0): unknown => {
     if (depth > 14) { truncated = true; return "[Nested data omitted]"; }
     if (typeof value === "string" && value.length > 16000) { truncated = true; return value.slice(0, 16000) + " [Excerpt ends; retrieve narrower evidence before making a specific claim.]"; }

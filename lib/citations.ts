@@ -40,6 +40,20 @@ export function knowledgePageUrl(value: unknown, provider: SourceId): string | u
         return search.href;
       }
     }
+    if (provider === "salaries") {
+      const person = path.match(/^\/api\/v1\/(?:people|officials)\/([A-Za-z0-9_-]+)$/);
+      if (person) return `${url.origin}/people/${person[1]}`;
+      const agency = path.match(/^\/api\/v1\/(?:directory|agencies|departments)\/([A-Za-z0-9_-]+)$/);
+      if (agency) return `${url.origin}/agencies/${agency[1]}`;
+    }
+    if (provider === "audits") {
+      const lgu = path.match(/^\/api\/v1\/lgus\/((?:city|province|municipality)-[a-z0-9-]+)$/);
+      if (lgu) return `${url.origin}/lgu/${lgu[1]}`;
+    }
+    if (provider === "crime" && /^\/data\/v1(?:\/|$)/.test(path)) {
+      const dataset = path.match(/^\/data\/v1\/datasets\/([A-Za-z0-9_-]+)\.(?:json|csv)$/);
+      return dataset ? `${url.origin}/data/#${dataset[1]}` : undefined;
+    }
     if (provider === "budget") {
       const hgab = path.match(/^\/api\/v1\/hgab\/2027(?:\/(.*))?$/);
       if (hgab) {
